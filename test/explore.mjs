@@ -1,0 +1,14 @@
+import { read, capaPath, hrPath } from './load.mjs';
+import { parseCapacityFile, parseHrList } from '../public/js/importers.js';
+console.time('capa'); const cap = parseCapacityFile(read(capaPath, { cellFormula: true })); console.timeEnd('capa');
+console.log('month', cap.month, 'areas', cap.areas.length, 'c2b blocks', cap.c2bLines.map(b => `${b.plant}${b.proc}:${b.lines.length}`).join(' '));
+console.log('plans', cap.plans.sheets, 'models', cap.plans.models.length, 'totals', cap.plans.totals.length);
+console.log('stockfit lines', cap.stockfit.lines.length, 'os lines', cap.os.lines.length, 'cycle', cap.cycle.rows.length, cap.cycle.params, 'cbd', cap.cbd.length, 'stf', cap.stf.length);
+console.log('keyTargets', Object.keys(cap.keyTargets).length, 'hrPivot', cap.hrPivot.rows.length, cap.hrPivot.total);
+const kinds = {}; for (const a of cap.areas) kinds[a.kind] = (kinds[a.kind]||0)+1; console.log(kinds);
+for (const a of cap.areas.slice(0, 12)) console.log(a.plant, '|', a.group, '|', a.name, '|', a.type, a.kind, a.hrName||'', 'planFrom', a.planFrom, a.leanMirror, JSON.stringify(a.xl));
+console.time('hr'); const hr = parseHrList(read(hrPath)); console.timeEnd('hr');
+console.log('hr', hr.sheet, hr.rows.length, hr.total, hr.rows.slice(0,3));
+console.log('stf sample', cap.stf.slice(0,3), 'cbd sample', JSON.stringify(cap.cbd[2]));
+console.log('os', cap.os.lines.slice(0,3), cap.os.lines.filter(l=>l.indirect));
+console.log('stockfit sample', cap.stockfit.lines.slice(0,2), cap.stockfit.lines.filter(l=>l.indirect));

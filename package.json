@@ -1,0 +1,22 @@
+{
+  "name": "capacity-hq",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Capacity HQ — tính capacity và dư thiếu người cho nhà máy Samho An Giang",
+  "scripts": {
+    "verify": "node test/verify.mjs && node test/side.mjs && node test/full.mjs && node test/pa.mjs && node test/planning.mjs && node test/others.mjs",
+    "vendor": "cp node_modules/xlsx/dist/xlsx.full.min.js public/vendor/ && cp node_modules/jszip/dist/jszip.min.js public/vendor/",
+    "publish": "rm -rf ../App/public/capacity && cp -R public ../App/public/capacity",
+    "serve": "node serve.mjs",
+    "db:migrate": "node db/migrate.mjs",
+    "test:db": "node test/db.mjs"
+  },
+  "devDependencies": {
+    "exceljs": "^4.4.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
+  }
+}

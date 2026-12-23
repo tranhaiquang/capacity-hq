@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Phân tích năng lực sản xuất, tiêu chuẩn nhân sự Lean và kế hoạch ngày cho nhà máy An Giang Samho." />
+  <title>Capacity Analysis: An Giang Samho</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cpath d='M7 24V15h3v9zm5.5 0V10h3v14zm5.5 0v-7h3v7zm5.5 0V7h3v17z' fill='%23eff6ff'/%3E%3Cpath d='M7 24V15h3v9z' fill='%2393c5fd'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>/* light/dark before first paint */
+    (function () { var t = null; try { t = localStorage.getItem('chq-theme'); } catch (e) {}
+      document.documentElement.dataset.mode = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })();</script>
+</head>
+<body>
+  <a class="skip" href="#main">Bỏ qua tới nội dung</a>
+  <div class="deck">
+    <header class="masthead">
+      <a class="brand" href="#overview" data-tab="overview" aria-label="Capacity Analysis">
+        <span class="logo" aria-hidden="true"></span>
+        <span class="brand-txt"><b>Capacity Analysis</b><small>An Giang Samho</small></span>
+      </a>
+      <nav class="topnav" id="nav" aria-label="Màn hình"></nav>
+      <div class="mh-tools">
+        <a class="ic-btn" href="huong-dan.html" id="guideLink" title="Hướng dẫn sử dụng" aria-label="Hướng dẫn sử dụng"></a>
+        <button class="ic-btn" type="button" id="themeBtn" title="Chuyển sáng / tối" aria-label="Chuyển sáng / tối"></button>
+        <div class="lang-mini" id="langSw" role="group" aria-label="Ngôn ngữ"></div>
+        <span class="mh-sep" aria-hidden="true"></span>
+        <div class="top-actions" id="topActions"></div>
+      </div>
+    </header>
+    <div class="mobile-title">
+      <h1 id="vtitle">Capacity Analysis</h1>
+      <p class="sub" id="sub">An Giang Samho</p>
+    </div>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <nav class="tabbar" id="tabbar" aria-label="Màn hình"></nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="dlg"></dialog>
+  <input type="file" id="filePick" accept=".xlsx,.xlsm,.xls,.json" hidden />
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

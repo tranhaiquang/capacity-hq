@@ -1,0 +1,17 @@
+import XLSX from 'xlsx';
+import { read, capaPath } from './load.mjs';
+import { useXLSX } from '../public/js/xl.js';
+import { parseCapacityFile } from '../public/js/importers.js';
+import { buildMaster, learnHrMap } from '../public/js/model.js';
+import { compute } from '../public/js/engine.js';
+import { buildWorkbook } from '../public/js/exporter.js';
+useXLSX(XLSX);
+const cap = parseCapacityFile(read(capaPath, { cellFormula: true }));
+const m = buildMaster(cap); learnHrMap(m, cap);
+const out = compute(m, { hr: cap.hrPivot, plans: cap.plans });
+const wb = buildWorkbook(m, out, { month: '2026-12', hrRows: cap.hrPivot.rows });
+const f = process.argv[2] || '/tmp/x.xlsx';
+const fs = await import('node:fs'); fs.writeFileSync(f, XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }));
+const back = XLSX.read(fs.readFileSync(f));
+for (const n of back.SheetNames) console.log(n, XLSX.utils.sheet_to_json(back.Sheets[n], { header: 1 }).length, 'rows');
+console.log(XLSX.utils.sheet_to_json(back.Sheets['표지'], { header: 1 }).slice(4, 9).map(r => r.slice(0, 13).join(' | ')).join('\n'));

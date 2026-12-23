@@ -1,0 +1,264 @@
+/* Capacity HQ · Teal Command Deck tokens (OKLCH only, Downtime-inspired crisp Light + low-glare Dark) */
+:root {
+  color-scheme: light dark;
+
+  /* 4px spacing scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+
+  /* App type scale (comfortable IE/MES readability) */
+  --text-xs: 0.8125rem;    /* 13px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-md: 0.9375rem;    /* 15px */
+  --text-lg: 1.0625rem;    /* 17px */
+  --text-xl: 1.375rem;     /* 22px */
+  --text-2xl: 1.75rem;     /* 28px */
+  --text-3xl: 2.25rem;     /* 36px */
+
+  /* Typography */
+  --font-body: "IBM Plex Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "IBM Plex Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+
+  /* Geometry */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --rule: 1px;
+  --rule-bar: 2px;
+  --rule-hair: var(--rule);
+
+  /* Layout metrics */
+  --masthead-h: 68px;
+  --container: 1520px;
+  --gutter: 24px;
+
+  /* Layers */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
+
+  /* Light (Cool Alabaster + Emerald-Teal MES + Deep Navy Action Strip) */
+  --color-paper: oklch(97.2% 0.005 228);
+  --color-surface: oklch(99.5% 0.002 228);
+  --color-surface-2: oklch(96.0% 0.007 228);
+  --color-surface-3: oklch(93.2% 0.009 228);
+  --color-hover: oklch(94.6% 0.008 228);
+  --color-ink: oklch(21.5% 0.025 258);
+  --color-ink-2: oklch(43.5% 0.020 252);
+  --color-muted: oklch(49.5% 0.017 252);
+  --color-rule: oklch(88.0% 0.010 238);
+  --color-rule-2: oklch(92.5% 0.007 235);
+  --color-marker: oklch(21.5% 0.025 258);
+
+  /* Accent (Industrial Cobalt Blue) */
+  --color-accent: oklch(46.0% 0.165 258);
+  --color-accent-fill: oklch(46.0% 0.165 258);
+  --color-accent-hover: oklch(39.5% 0.155 258);
+  --color-accent-ink: oklch(98.5% 0.004 258);
+  --color-accent-soft: oklch(95.0% 0.024 256);
+  --color-accent-edge: oklch(83.0% 0.060 256);
+  --color-focus: oklch(46.0% 0.165 258);
+
+  /* Action / Alert Banner (deep cool slate matching reference) */
+  --color-banner-bg: oklch(20.0% 0.026 258);
+  --color-banner-border: oklch(26.0% 0.024 258);
+  --color-banner-ink: oklch(94.5% 0.007 235);
+  --color-banner-pill: oklch(27.5% 0.022 258);
+  --color-banner-pill-edge: oklch(36.0% 0.020 258);
+  --color-banner-ok-bg: oklch(28.0% 0.052 170);
+  --color-banner-ok-edge: oklch(40.0% 0.072 170);
+  --color-banner-ok-ink: oklch(85.0% 0.085 168);
+  --color-banner-bad-bg: oklch(28.5% 0.062 18);
+  --color-banner-bad-edge: oklch(43.0% 0.095 18);
+  --color-banner-bad-ink: oklch(86.0% 0.082 18);
+
+  /* Active language chip (solid dark slate like screenshot) */
+  --color-lang-on-bg: oklch(20.0% 0.026 258);
+  --color-lang-on-ink: oklch(96.0% 0.004 235);
+
+  /* Andon Status Semantics */
+  --color-short: oklch(48.5% 0.175 18);
+  --color-short-hover: oklch(42.0% 0.165 18);
+  --color-short-bar: oklch(54.5% 0.180 18);
+  --color-short-soft: oklch(95.5% 0.022 18);
+  --color-short-ink: oklch(98.5% 0.004 18);
+  --color-short-edge: oklch(81.0% 0.075 18);
+
+  --color-ok: oklch(44.5% 0.110 165);
+  --color-ok-bar: oklch(52.0% 0.118 168);
+  --color-ok-soft: oklch(95.2% 0.024 166);
+
+  --color-warn: oklch(48.5% 0.125 68);
+  --color-warn-bar: oklch(64.0% 0.145 72);
+  --color-warn-soft: oklch(96.0% 0.028 75);
+
+  /* Overlays & print */
+  --color-backdrop: oklch(18% 0.018 258 / 0.45);
+  --color-busy: oklch(97.2% 0.005 228 / 0.80);
+  --color-toast-bg: oklch(20.0% 0.026 258);
+  --color-toast-ink: oklch(95.5% 0.006 235);
+  --color-print-bg: oklch(99.5% 0.002 228);
+  --color-print-ink: oklch(16% 0.014 258);
+  --color-print-rule: oklch(70% 0.010 240);
+
+  /* Brand mark (rounded cobalt blue square) */
+  --color-mark-bg: oklch(46.0% 0.165 258);
+  --color-mark-fg: oklch(97.5% 0.006 256);
+  --color-mark-accent: oklch(84.0% 0.075 252);
+
+  /* Guide swimlane aliases */
+  --color-in: oklch(47% 0.12 245);
+  --color-do: oklch(46.0% 0.165 258);
+  --color-chk: var(--color-warn);
+  --color-out: var(--color-ok);
+  --color-plate: var(--color-surface);
+  --color-paper-2: var(--color-surface-2);
+  --color-paper-3: var(--color-surface-3);
+  --color-rule-strong: var(--color-rule);
+  --color-error: var(--color-short);
+  --color-success: var(--color-ok);
+  --color-success-soft: var(--color-ok-soft);
+  --color-warn-soft-alias: var(--color-warn-soft);
+}
+
+/* Dark (Low-Glare Matte Slate-Charcoal — zero pure black, zero neon, zero halation) */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+
+  --color-paper: oklch(19.5% 0.012 252);
+  --color-surface: oklch(23.5% 0.014 252);
+  --color-surface-2: oklch(27.5% 0.015 252);
+  --color-surface-3: oklch(31.5% 0.016 252);
+  --color-hover: oklch(29.0% 0.015 252);
+  --color-ink: oklch(87.0% 0.010 245);
+  --color-ink-2: oklch(71.5% 0.014 245);
+  --color-muted: oklch(66.5% 0.014 245);
+  --color-rule: oklch(33.5% 0.014 252);
+  --color-rule-2: oklch(28.5% 0.013 252);
+  --color-marker: oklch(80.0% 0.012 245);
+
+  --color-accent: oklch(73.0% 0.118 256);
+  --color-accent-fill: oklch(47.0% 0.135 258);
+  --color-accent-hover: oklch(41.0% 0.128 258);
+  --color-accent-ink: oklch(94.0% 0.008 256);
+  --color-accent-soft: oklch(29.0% 0.036 258);
+  --color-accent-edge: oklch(43.0% 0.064 258);
+  --color-focus: oklch(73.0% 0.118 256);
+
+  --color-banner-bg: oklch(26.5% 0.018 252);
+  --color-banner-border: oklch(35.0% 0.018 252);
+  --color-banner-ink: oklch(88.5% 0.010 245);
+  --color-banner-pill: oklch(31.5% 0.018 252);
+  --color-banner-pill-edge: oklch(40.0% 0.018 252);
+  --color-banner-ok-bg: oklch(29.0% 0.044 170);
+  --color-banner-ok-edge: oklch(42.0% 0.062 170);
+  --color-banner-ok-ink: oklch(82.0% 0.082 168);
+  --color-banner-bad-bg: oklch(29.5% 0.052 18);
+  --color-banner-bad-edge: oklch(44.0% 0.078 18);
+  --color-banner-bad-ink: oklch(84.0% 0.078 18);
+
+  --color-lang-on-bg: oklch(34.5% 0.020 250);
+  --color-lang-on-ink: oklch(92.0% 0.008 245);
+
+  --color-short: oklch(71.0% 0.120 18);
+  --color-short-hover: oklch(77.0% 0.108 18);
+  --color-short-bar: oklch(55.0% 0.115 18);
+  --color-short-soft: oklch(28.5% 0.032 18);
+  --color-short-ink: oklch(18.0% 0.012 252);
+  --color-short-edge: oklch(42.5% 0.062 18);
+
+  --color-ok: oklch(73.0% 0.098 166);
+  --color-ok-bar: oklch(54.5% 0.098 168);
+  --color-ok-soft: oklch(27.5% 0.028 166);
+
+  --color-warn: oklch(76.0% 0.105 74);
+  --color-warn-bar: oklch(62.0% 0.105 74);
+  --color-warn-soft: oklch(29.0% 0.028 74);
+
+  --color-backdrop: oklch(12% 0.010 252 / 0.62);
+  --color-busy: oklch(19.5% 0.012 252 / 0.80);
+  --color-toast-bg: oklch(31.5% 0.016 252);
+  --color-toast-ink: oklch(90.0% 0.009 245);
+
+  --color-mark-bg: oklch(47.0% 0.135 258);
+  --color-mark-fg: oklch(94.0% 0.008 256);
+  --color-mark-accent: oklch(82.0% 0.072 252);
+
+  --color-in: oklch(70% 0.10 245);
+  --color-do: oklch(73% 0.11 256);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    color-scheme: dark;
+    --color-paper: oklch(19.5% 0.012 252);
+    --color-surface: oklch(23.5% 0.014 252);
+    --color-surface-2: oklch(27.5% 0.015 252);
+    --color-surface-3: oklch(31.5% 0.016 252);
+    --color-hover: oklch(29.0% 0.015 252);
+    --color-ink: oklch(87.0% 0.010 245);
+    --color-ink-2: oklch(71.5% 0.014 245);
+    --color-muted: oklch(66.5% 0.014 245);
+    --color-rule: oklch(33.5% 0.014 252);
+    --color-rule-2: oklch(28.5% 0.013 252);
+    --color-marker: oklch(80.0% 0.012 245);
+    --color-accent: oklch(73.0% 0.118 256);
+    --color-accent-fill: oklch(47.0% 0.135 258);
+    --color-accent-hover: oklch(41.0% 0.128 258);
+    --color-accent-ink: oklch(94.0% 0.008 256);
+    --color-accent-soft: oklch(29.0% 0.036 258);
+    --color-accent-edge: oklch(43.0% 0.064 258);
+    --color-focus: oklch(73.0% 0.118 256);
+    --color-banner-bg: oklch(26.5% 0.018 252);
+    --color-banner-border: oklch(35.0% 0.018 252);
+    --color-banner-ink: oklch(88.5% 0.010 245);
+    --color-banner-pill: oklch(31.5% 0.018 252);
+    --color-banner-pill-edge: oklch(40.0% 0.018 252);
+    --color-banner-ok-bg: oklch(29.0% 0.044 170);
+    --color-banner-ok-edge: oklch(42.0% 0.062 170);
+    --color-banner-ok-ink: oklch(82.0% 0.082 168);
+    --color-banner-bad-bg: oklch(29.5% 0.052 18);
+    --color-banner-bad-edge: oklch(44.0% 0.078 18);
+    --color-banner-bad-ink: oklch(84.0% 0.078 18);
+    --color-lang-on-bg: oklch(34.5% 0.020 250);
+    --color-lang-on-ink: oklch(92.0% 0.008 245);
+    --color-short: oklch(71.0% 0.120 18);
+    --color-short-hover: oklch(77.0% 0.108 18);
+    --color-short-bar: oklch(55.0% 0.115 18);
+    --color-short-soft: oklch(28.5% 0.032 18);
+    --color-short-ink: oklch(18.0% 0.012 252);
+    --color-short-edge: oklch(42.5% 0.062 18);
+    --color-ok: oklch(73.0% 0.098 166);
+    --color-ok-bar: oklch(54.5% 0.098 168);
+    --color-ok-soft: oklch(27.5% 0.028 166);
+    --color-warn: oklch(76.0% 0.105 74);
+    --color-warn-bar: oklch(62.0% 0.105 74);
+    --color-warn-soft: oklch(29.0% 0.028 74);
+    --color-backdrop: oklch(12% 0.010 252 / 0.62);
+    --color-busy: oklch(19.5% 0.012 252 / 0.80);
+    --color-toast-bg: oklch(31.5% 0.016 252);
+    --color-toast-ink: oklch(90.0% 0.009 245);
+    --color-mark-bg: oklch(47.0% 0.135 258);
+    --color-mark-fg: oklch(94.0% 0.008 256);
+    --color-mark-accent: oklch(82.0% 0.072 252);
+    --color-in: oklch(70% 0.10 245);
+    --color-do: oklch(73% 0.11 256);
+  }
+}

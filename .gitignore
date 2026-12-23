@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+*.xlsx
+*.json.bak
+test/fixtures/
+.env
+.env.local
+*.db
+*.db-wal
+*.db-shm
+.hallmark/
+public/.hallmark/

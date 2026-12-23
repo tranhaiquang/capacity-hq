@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Tài liệu hướng dẫn sử dụng Capacity Analysis cho nhóm IE / Lean nhà máy An Giang Samho." />
+  <title>Hướng dẫn sử dụng: Capacity Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cpath d='M7 24V15h3v9zm5.5 0V10h3v14zm5.5 0v-7h3v7zm5.5 0V7h3v17z' fill='%23eff6ff'/%3E%3Cpath d='M7 24V15h3v9z' fill='%2393c5fd'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>/* light/dark before first paint (same rule as WeWork: saved choice, else the system) */
+    (function () { var t = null; try { t = localStorage.getItem('chq-theme'); } catch (e) {}
+      document.documentElement.dataset.mode = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })();</script>
+  <style>
+    .doc { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--space-xl); align-items: start; }
+    .toc { position: sticky; top: calc(var(--masthead-h) + var(--space-md)); }
+    .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+    .toc li { counter-increment: s; }
+    .toc a {
+      display: flex; gap: var(--space-xs); align-items: center; min-height: 36px; padding: 0 var(--space-xs);
+      color: var(--color-ink-2); text-decoration: none; font-size: var(--text-sm); font-weight: 600;
+    }
+    .toc a::before { content: counter(s); font-size: var(--text-xs); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-accent); min-width: 16px; }
+    .toc a:hover { background: var(--color-paper-3); color: var(--color-ink); text-decoration: none; }
+    article { max-width: 760px; }
+    article section { padding-top: var(--space-xs); margin-bottom: var(--space-xl); scroll-margin-top: var(--space-2xl); }
+    article h2 { font-size: var(--text-xl); margin: 0 0 var(--space-sm); padding-bottom: var(--space-xs); border-bottom: var(--rule) solid var(--color-rule); }
+    article h3 { font-size: var(--text-md); margin: var(--space-lg) 0 var(--space-xs); }
+    article p, article li { font-size: var(--text-md); line-height: 1.6; max-width: 65ch; }
+    article p { margin: 0 0 var(--space-sm); }
+    article ul, article ol { padding-left: var(--space-lg); margin: 0 0 var(--space-sm); }
+    article li { margin: var(--space-2xs) 0; }
+    .lead { font-size: var(--text-md); color: var(--color-ink-2); max-width: 65ch; }
+    .steps { counter-reset: st; list-style: none; padding: 0; }
+    .steps > li { counter-increment: st; position: relative; padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-2xl); background: var(--color-plate); border: var(--rule) solid var(--color-rule-strong); border-radius: var(--radius); margin: var(--space-xs) 0; max-width: 65ch; }
+    .steps > li::before {
+      content: counter(st); position: absolute; left: var(--space-sm); top: var(--space-sm); width: 22px; height: 22px; border-radius: var(--radius-sm);
+      background: var(--color-surface-3); color: var(--color-ink); font-family: var(--font-display); font-weight: 700; font-size: var(--text-xs); font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center;
+    }
+    .steps b { display: block; margin-bottom: var(--space-3xs); }
+    .note { background: var(--color-paper-2); border: var(--rule) solid var(--color-rule-strong); border-left: var(--rule-bar) solid var(--color-accent); border-radius: var(--radius); padding: var(--space-sm) var(--space-md); margin: var(--space-sm) 0; font-size: var(--text-sm); max-width: 65ch; }
+    .note b { display: block; margin-bottom: var(--space-3xs); }
+    kbd, code { font-family: var(--font-mono); font-size: 0.9em; background: var(--color-paper-2); border: var(--rule) solid var(--color-rule); border-radius: var(--radius-sm); padding: 0 var(--space-2xs); }
+    .ui { font-weight: 600; white-space: nowrap; }
+    table.plain { width: 100%; margin: var(--space-xs) 0 var(--space-md); font-size: var(--text-sm); border: var(--rule) solid var(--color-rule-strong); background: var(--color-plate); }
+    table.plain th, table.plain td { text-align: left; white-space: normal; vertical-align: top; }
+    table.plain th { position: static; }
+    table.plain td:first-child { min-width: 180px; }
+    .formula td:first-child { width: 34%; font-weight: 600; }
+    dl { margin: 0; }
+    dt { font-weight: 600; margin-top: var(--space-md); }
+    dd { margin: var(--space-2xs) 0 0; color: var(--color-ink-2); line-height: 1.55; max-width: 65ch; }
+    @media (max-width: 860px) {
+      .doc { grid-template-columns: 1fr; gap: var(--space-sm); }
+      .toc { position: static; }
+      .toc ol { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+      .toc a { background: var(--color-plate); border: var(--rule-hair) solid var(--color-rule-strong); }
+    }
+    @media print { .top, .toc, .no-print { display: none; } .doc { display: block; } article section { break-inside: avoid; } }
+    /* swimlane */
+    article, article section { min-width: 0; }
+    .swim-wrap { width: 100%; max-width: 100%; overflow-x: auto; margin: var(--space-md) 0 var(--space-xs); border: var(--rule-hair) solid var(--color-rule-strong); background: var(--color-plate); -webkit-overflow-scrolling: touch; }
+    .swim { display: block; width: 100%; max-width: 1340px; min-width: 900px; margin: 0 auto; height: auto; font-family: inherit; }
+    .sl-lane { fill: var(--color-plate); }
+    .sl-lane.alt { fill: var(--color-paper-2); fill-opacity: .6; }
+    .sl-lab { fill: var(--color-paper-2); }
+    .sl-ln { font-size: 13px; font-weight: 700; fill: var(--color-ink); text-anchor: middle; }
+    .sl-node rect, .sl-node path { stroke-width: 1.2; }
+    .sl-node.in rect { fill: color-mix(in oklab, var(--color-in) 14%, var(--color-plate)); stroke: var(--color-in); }
+    .sl-node.ref rect { fill: var(--color-plate); stroke: var(--color-ink-2); stroke-dasharray: 5 4; }
+    .sl-line.ref { stroke-dasharray: 5 4; }
+    .sl-node.app rect { fill: color-mix(in oklab, var(--color-do) 14%, var(--color-plate)); stroke: var(--color-do); }
+    .sl-node.chk path { fill: var(--color-warn-soft); stroke: var(--color-warn); }
+    .sl-node.use rect { fill: var(--color-plate); stroke: var(--color-success); stroke-width: 1.6; }
+    .sl-node.out rect { fill: var(--color-success-soft); stroke: var(--color-success); }
+    .sl-t { font-size: 14px; font-weight: 700; fill: var(--color-ink); text-anchor: middle; }
+    .sl-s { font-size: 11.5px; fill: var(--color-ink-2); text-anchor: middle; }
+    .sl-line { fill: none; stroke: var(--color-ink-2); stroke-width: 1.6; }
+    .sl-line.warn { stroke: var(--color-warn); stroke-dasharray: 5 4; }
+    .sl-line.ok { stroke: var(--color-success); }
+    .sl-head { fill: var(--color-ink-2); }
+    .sl-head.warn { fill: var(--color-warn); }
+    .sl-head.ok { fill: var(--color-success); }
+    .sl-sep { stroke: var(--color-rule); stroke-width: 1; }
+    .sl-dot { fill: var(--color-ink-2); }
+    .sl-lbl { font-size: 12px; font-weight: 600; fill: var(--color-ink-2); text-anchor: middle; }
+    .sl-lbl.warn { fill: var(--color-warn); }
+    .sl-lbl.ok { fill: var(--color-success); }
+    .sl-t.l, .sl-s.l { text-anchor: start; }
+    .sl-node.note rect { fill: var(--color-paper-2); stroke: none; }
+    .sl-line.bus { stroke: var(--color-accent); }
+    .sl-head.bus, .sl-dot.bus { fill: var(--color-accent); }
+    .lg.bus { background: var(--color-accent); height: 3px !important; vertical-align: 3px !important; }
+    .swim-hint { display: none; margin: 0 0 var(--space-xs); }
+    .swim-legend { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); align-items: center; font-size: var(--text-xs); color: var(--color-ink-2); margin: var(--space-xs) 0 var(--space-sm); }
+    .swim-legend .lg { display: inline-block; width: 14px; height: 14px; margin-right: calc(-1 * var(--space-xs)); vertical-align: -2px; }
+    .lg.in { background: color-mix(in oklab, var(--color-in) 30%, var(--color-plate)); border: var(--rule-hair) solid var(--color-in); }
+    .lg.app { background: color-mix(in oklab, var(--color-do) 30%, var(--color-plate)); border: var(--rule-hair) solid var(--color-do); }
+    .lg.chk { background: var(--color-warn-soft); border: var(--rule-hair) solid var(--color-warn); }
+    .lg.use { background: var(--color-plate); border: var(--rule-hair) solid var(--color-success); }
+    .lg.ref { background: var(--color-plate); border: var(--rule-hair) dashed var(--color-ink-2); }
+    .lg.out { background: var(--color-success-soft); border: var(--rule-hair) solid var(--color-success); }
+    .swim-more summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+    @media (max-width: 700px) { .swim-hint { display: block; } table.plain { display: block; max-width: 100%; overflow-x: auto; } }
+    /* process map */
+    .pmap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-lg); margin: var(--space-md) 0 var(--space-xs); }
+    .pm-lane { position: relative; display: grid; align-content: start; gap: var(--space-xs); }
+    .pm-lane + .pm-lane::before { content: ""; position: absolute; left: -16px; top: 44px; width: 12px; height: 12px; border-top: 2px solid var(--color-ink-2); border-right: 2px solid var(--color-ink-2); transform: rotate(45deg); }
+    .pm-head { font-size: var(--text-xs); font-weight: 600; color: var(--color-ink-2); margin: 0 0 var(--space-3xs); }
+    .pm-step { background: var(--color-plate); border: var(--rule-hair) solid var(--color-rule-strong); padding: var(--space-xs) var(--space-sm); font-size: var(--text-xs); line-height: 1.4; }
+    .pm-step b { display: block; font-size: var(--text-sm); margin-bottom: var(--space-3xs); color: var(--color-ink); }
+    .pm-step .n { display: inline-grid; place-items: center; width: 20px; height: 20px; font-size: var(--text-xs); font-weight: 700; margin-right: var(--space-xs); vertical-align: 1px; background: var(--color-ink); color: var(--color-paper); }
+    .pm-in .pm-step { background: color-mix(in oklab, var(--color-in) 10%, var(--color-plate)); }
+    .pm-do .pm-step { background: color-mix(in oklab, var(--color-do) 10%, var(--color-plate)); }
+    .pm-chk .pm-step { background: var(--color-warn-soft); }
+    .pm-out .pm-step { background: var(--color-success-soft); }
+    .pm-step.soon { border-style: dashed; background: var(--color-plate); }
+    .pm-step .tag { display: inline-block; font-size: var(--text-xs); font-weight: 600; padding: 0 var(--space-2xs); background: var(--color-paper-2); color: var(--color-ink-2); margin-left: var(--space-2xs); border: var(--rule-hair) solid var(--color-rule); }
+    .pm-sub { font-size: var(--text-xs); color: var(--color-ink-2); }
+    .pm-loop { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); margin: var(--space-xs) 0 var(--space-md); }
+    .pm-loop div { border: var(--rule-hair) dashed var(--color-rule-strong); padding: var(--space-xs) var(--space-sm); font-size: var(--text-xs); }
+    .pm-loop b { display: block; }
+    @media (max-width: 980px) {
+      .pmap { grid-template-columns: 1fr; gap: var(--space-lg); }
+      .pm-lane + .pm-lane::before { left: 50%; top: -20px; transform: translateX(-50%) rotate(135deg); }
+      .pm-loop { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Bỏ qua tới nội dung</a>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div><h1>Hướng dẫn sử dụng</h1><p class="sub">Capacity Analysis, An Giang Samho</p></div>
+    </div>
+    <div class="top-actions">
+      <div class="lang-sw" id="langSw" role="group" aria-label="Ngôn ngữ"></div>
+      <a class="btn primary" href="./#overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Về app</a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="doc">
+      <nav class="toc" aria-label="Mục lục">
+        <ol>
+          <li><a href="#gioi-thieu">App làm gì</a></li>
+          <li><a href="#quy-trinh">Sơ đồ quy trình</a></li>
+          <li><a href="#lan-dau">Lần đầu sử dụng</a></li>
+          <li><a href="#hang-thang">Việc mỗi tháng</a></li>
+          <li><a href="#doc-ket-qua">Đọc kết quả</a></li>
+          <li><a href="#gan-nhan-su">Gán nhân sự</a></li>
+          <li><a href="#data-roi">File data rời</a></li>
+          <li><a href="#file-pa">File PA (tiêu chuẩn người)</a></li>
+          <li><a href="#danh-muc">Sửa danh mục</a></li>
+          <li><a href="#kiem-tra">Kiểm tra</a></li>
+          <li><a href="#xuat-chot">Xuất Excel</a></li>
+          <li><a href="#lich-su">Lưu theo tháng, lịch sử</a></li>
+          <li><a href="#nhieu-may">Dùng trên nhiều máy</a></li>
+          <li><a href="#cong-thuc">Công thức app dùng</a></li>
+          <li><a href="#hoi-dap">Hỏi đáp và sự cố</a></li>
+        </ol>
+      </nav>
+
+      <article>
+        <section id="gioi-thieu">
+          <h2>App làm gì</h2>
+          <p class="lead">Capacity HQ thay cho việc làm file Capacity HQ bằng tay. Bạn đưa vào danh sách nhân sự, kế hoạch sản xuất và các file data. App tự tính capa, tiêu chuẩn người Lean, số người hiện tại, dư/thiếu, PPH, rồi xuất ra file Capacity HQ đủ các sheet như file nhà máy, gửi HQ.</p>
+          <p>Những việc trước đây IE làm tay và nay app tự làm:</p>
+          <ul>
+            <li>Pivot file HR rồi dán vào sheet HR_AnGiang.</li>
+            <li>Kéo công thức cho từng line ở các sheet Lasting-may, Stockfit, OS PHY.</li>
+            <li>Dò từng dòng nhân sự chưa khớp mã (cột chữ đỏ) và kiểm tổng số người.</li>
+            <li>Chép số từ file Cutting, Pre-stitching, HF, Silk, Nosew, EMB sang 표지.</li>
+          </ul>
+          <div class="note"><b>Dữ liệu ở lại trên máy bạn</b>Mọi file chỉ được đọc trong trình duyệt, không gửi đi đâu. App không lưu họ tên nhân viên, chỉ lưu số người theo Plant / Dept / Line.</div>
+          <p>Mở app tại <a href="./">wework-samho.netlify.app/capacity</a>, dùng Chrome, Edge hoặc Safari trên máy tính. Điện thoại xem được kết quả, nhưng nên nhập file trên máy tính.</p>
+          <p><b>Đi giữa các màn hình.</b> Trên máy tính, các màn hình (Tổng quan, Chi tiết, Nhập, Nhân sự, Danh mục, Kiểm tra, Lịch sử) nằm trên thanh điều hướng trên cùng; góc phải có icon <span class="ui">Hướng dẫn</span>, nút <span class="ui">Sáng</span> / <span class="ui">Tối</span>, đổi ngôn ngữ, nút <span class="ui">Lưu</span> và <span class="ui">Xuất Excel</span>. Trên điện thoại, thanh dưới cùng có Tổng quan, Chi tiết, Nhập, Lịch sử; các màn còn lại, Hướng dẫn và Sáng/Tối nằm trong <span class="ui">Thêm</span>.</p>
+        </section>
+
+        <section id="quy-trinh">
+          <h2>Sơ đồ quy trình tính capacity</h2>
+          <p>Mỗi làn dọc là một bên tham gia: Kinh doanh, Phòng Kế hoạch, Vật tư, Phòng Nhân sự, IE / Lean, app Capacity HQ, Sản xuất, Bảo trì và HQ. Kinh doanh, Kế hoạch và Vật tư trao đổi với nhau để lập kế hoạch xuất hàng và mua liệu; Kế hoạch xem capacity các tháng trước để dự đoán năng lực. File đầu ra gửi Nhân sự (tuyển dụng, bố trí nghỉ phép), Kế hoạch và Sản xuất (xem lại, sắp xếp), Bảo trì (số máy móc cần) và HQ. Mũi tên là đường đi của dữ liệu; số là thứ tự các bước.</p>
+          <div class="swim-wrap" tabindex="0" aria-label="Sơ đồ, kéo ngang để xem hết trên điện thoại">
+<svg class="swim" viewBox="0 0 1340 1060" role="img" aria-labelledby="swimTitle swimDesc" xmlns="http://www.w3.org/2000/svg">
+<title id="swimTitle">Sơ đồ swimlane quy trình tính capacity</title><desc id="swimDesc">Kinh doanh, Phòng Kế hoạch và Vật tư trao đổi để lập kế hoạch xuất hàng và mua liệu, dựa vào capacity các tháng trước để dự đoán năng lực. Phòng Kế hoạch gửi 2 file planning, Phòng Nhân sự gửi file HR, IE đưa file data rời và thư mục PA; file Capacity HQ tháng trước chỉ để tham chiếu. App đọc file và gán nhân sự, chọn kỳ, tính từng line, cộng lên, kiểm tra. Chưa đạt thì IE gán nhóm mới hoặc bổ sung tiêu chuẩn, app tính lại. Đạt thì lưu lần tính, xem tổng quan, xuất file Capacity HQ. File đầu ra gửi Phòng Kế hoạch và Sản xuất để xem lại, sắp xếp; Phòng Nhân sự để tuyển dụng, bố trí nghỉ phép; Bảo trì số máy móc cần; và HQ. Capacity đó là capacity cũ cho kỳ kế hoạch sau và là tham chiếu cho tháng sau.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="sl-head "/></marker><marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="sl-head warn"/></marker><marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="sl-head ok"/></marker></defs>
+<rect x="0" y="0" width="130" height="1060" class="sl-lane "/>
+<rect x="0" y="0" width="130" height="44" class="sl-lab"/><text x="65.0" y="27" class="sl-ln">Kinh doanh</text>
+<rect x="130" y="0" width="150" height="1060" class="sl-lane alt"/>
+<rect x="130" y="0" width="150" height="44" class="sl-lab"/><text x="205.0" y="27" class="sl-ln">Phòng Kế hoạch</text>
+<path d="M130 0 V1060" class="sl-sep"/>
+<rect x="280" y="0" width="130" height="1060" class="sl-lane "/>
+<rect x="280" y="0" width="130" height="44" class="sl-lab"/><text x="345.0" y="27" class="sl-ln">Vật tư</text>
+<path d="M280 0 V1060" class="sl-sep"/>
+<rect x="410" y="0" width="140" height="1060" class="sl-lane alt"/>
+<rect x="410" y="0" width="140" height="44" class="sl-lab"/><text x="480.0" y="27" class="sl-ln">Phòng Nhân sự</text>
+<path d="M410 0 V1060" class="sl-sep"/>
+<rect x="550" y="0" width="170" height="1060" class="sl-lane "/>
+<rect x="550" y="0" width="170" height="44" class="sl-lab"/><text x="635.0" y="27" class="sl-ln">IE / Lean</text>
+<path d="M550 0 V1060" class="sl-sep"/>
+<rect x="720" y="0" width="230" height="1060" class="sl-lane alt"/>
+<rect x="720" y="0" width="230" height="44" class="sl-lab"/><text x="835.0" y="27" class="sl-ln">App Capacity Analysis</text>
+<path d="M720 0 V1060" class="sl-sep"/>
+<rect x="950" y="0" width="130" height="1060" class="sl-lane "/>
+<rect x="950" y="0" width="130" height="44" class="sl-lab"/><text x="1015.0" y="27" class="sl-ln">Sản xuất</text>
+<path d="M950 0 V1060" class="sl-sep"/>
+<rect x="1080" y="0" width="130" height="1060" class="sl-lane alt"/>
+<rect x="1080" y="0" width="130" height="44" class="sl-lab"/><text x="1145.0" y="27" class="sl-ln">Bảo trì</text>
+<path d="M1080 0 V1060" class="sl-sep"/>
+<rect x="1210" y="0" width="130" height="1060" class="sl-lane "/>
+<rect x="1210" y="0" width="130" height="44" class="sl-lab"/><text x="1275.0" y="27" class="sl-ln">HQ</text>
+<path d="M1210 0 V1060" class="sl-sep"/>
+<g class="sl-node in"><rect x="7.0" y="64" width="116" height="56" rx="10"/><text x="65.0" y="87.0" class="sl-t">Đơn hàng</text><text x="65.0" y="104.0" class="sl-s">ngày xuất hàng</text></g>
+<g class="sl-node in"><rect x="145.0" y="64" width="120" height="56" rx="10"/><text x="205.0" y="87.0" class="sl-t">Lập kế hoạch</text><text x="205.0" y="104.0" class="sl-s">xuất hàng, sản xuất</text></g>
+<g class="sl-node in"><rect x="287.0" y="64" width="116" height="56" rx="10"/><text x="345.0" y="87.0" class="sl-t">Mua liệu</text><text x="345.0" y="104.0" class="sl-s">theo kế hoạch</text></g>
+<path d="M125.0 84 H143.0" class="sl-line" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<path d="M267.0 84 H285.0" class="sl-line" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="345.0" y="140" class="sl-lbl">trao đổi qua lại</text>
+<path d="M205.0 120 V146" class="sl-line" marker-end="url(#arr)"/>
+<g class="sl-node in"><rect x="145.0" y="148" width="120" height="56" rx="10"/><text x="205.0" y="171.0" class="sl-t">3: 2 file planning</text><text x="205.0" y="188.0" class="sl-s">Plan NB, Plan D</text></g>
+<g class="sl-node in"><rect x="418.0" y="148" width="124" height="56" rx="10"/><text x="480.0" y="171.0" class="sl-t">2: File HR</text><text x="480.0" y="188.0" class="sl-s">danh sách nhân sự</text></g>
+<g class="sl-node ref"><rect x="560.0" y="64" width="150" height="56" rx="10"/><text x="635.0" y="87.0" class="sl-t">1: Tham chiếu</text><text x="635.0" y="104.0" class="sl-s">Capacity HQ tháng trước</text></g>
+<g class="sl-node in"><rect x="560.0" y="130" width="150" height="56" rx="10"/><text x="635.0" y="153.0" class="sl-t">4a: Thư mục PA</text><text x="635.0" y="170.0" class="sl-s">người theo model</text></g>
+<g class="sl-node in"><rect x="560.0" y="196" width="150" height="56" rx="10"/><text x="635.0" y="219.0" class="sl-t">4b: File data rời</text><text x="635.0" y="236.0" class="sl-s">Cutting, HF, Silk…</text></g>
+<path d="M710.0 92 H718.0 V158" class="sl-line ref"/>
+<path d="M710.0 158 H718.0" class="sl-line"/>
+<path d="M710.0 224 H718.0" class="sl-line"/>
+<path d="M718.0 158 V290" class="sl-line"/><circle cx="718.0" cy="290" r="3" class="sl-dot"/>
+<path d="M205.0 204 V290" class="sl-line"/><circle cx="205.0" cy="290" r="3" class="sl-dot"/>
+<path d="M480.0 204 V290" class="sl-line"/><circle cx="480.0" cy="290" r="3" class="sl-dot"/>
+<path d="M205.0 290 H835.0 V314" class="sl-line" marker-end="url(#arr)"/>
+<text x="345.0" y="282" class="sl-lbl">nhập dữ liệu (Bước 2 đến 5)</text>
+<g class="sl-node app"><rect x="743.0" y="316" width="184" height="56" rx="0"/><text x="835.0" y="339.0" class="sl-t">6: Đọc file</text><text x="835.0" y="356.0" class="sl-s">gán nhân sự vào khu</text></g>
+<g class="sl-node app"><rect x="743.0" y="392" width="184" height="56" rx="0"/><text x="835.0" y="415.0" class="sl-t">7: Chọn kỳ</text><text x="835.0" y="432.0" class="sl-s">cả tháng hoặc tuần 1 đến 5</text></g>
+<g class="sl-node app"><rect x="743.0" y="468" width="184" height="56" rx="0"/><text x="835.0" y="491.0" class="sl-t">8-9: Tính từng line</text><text x="835.0" y="508.0" class="sl-s">stockfit, outsole, khu lẻ</text></g>
+<g class="sl-node app"><rect x="743.0" y="544" width="184" height="56" rx="0"/><text x="835.0" y="567.0" class="sl-t">10: Cộng lên</text><text x="835.0" y="584.0" class="sl-s">theo khu, xưởng; dư/thiếu, PPH</text></g>
+<path d="M835.0 372 V390" class="sl-line" marker-end="url(#arr)"/>
+<path d="M835.0 448 V466" class="sl-line" marker-end="url(#arr)"/>
+<path d="M835.0 524 V542" class="sl-line" marker-end="url(#arr)"/>
+<path d="M835.0 600 V622" class="sl-line" marker-end="url(#arr)"/>
+<g class="sl-node chk"><path d="M835.0 624 L921.0 666 L835.0 708 L749.0 666 Z"/><text x="835.0" y="662" class="sl-t">11-13: Kiểm tra</text><text x="835.0" y="679" class="sl-s">khớp HR, đủ tiêu chuẩn</text></g>
+<g class="sl-node in"><rect x="560.0" y="638" width="150" height="56" rx="10"/><text x="635.0" y="661.0" class="sl-t">Gán nhóm mới</text><text x="635.0" y="678.0" class="sl-s">bổ sung tiêu chuẩn</text></g>
+<path d="M749.0 666 H712.0" class="sl-line warn" marker-end="url(#arrW)"/><text x="729.5" y="658" class="sl-lbl warn">Chưa đạt</text>
+<path d="M635.0 638 V344 H741.0" class="sl-line warn" marker-end="url(#arrW)"/><text x="629.0" y="500" class="sl-lbl warn" text-anchor="middle" transform="rotate(-90 629.0 500)">app tính lại ngay</text>
+<path d="M835.0 708 V734" class="sl-line ok" marker-end="url(#arrO)"/><text x="843.0" y="726" class="sl-lbl ok" text-anchor="start">Đạt</text>
+<g class="sl-node out"><rect x="743.0" y="736" width="184" height="56" rx="0"/><text x="835.0" y="759.0" class="sl-t">14: Lưu lần tính</text><text x="835.0" y="776.0" class="sl-s">nhiều lần mỗi tháng</text></g>
+<path d="M835.0 792 V810" class="sl-line" marker-end="url(#arr)"/>
+<g class="sl-node out"><rect x="743.0" y="812" width="184" height="56" rx="0"/><text x="835.0" y="835.0" class="sl-t">15: Tổng quan</text><text x="835.0" y="852.0" class="sl-s">tháng, tuần, so sánh lần trước</text></g>
+<path d="M835.0 868 V886" class="sl-line" marker-end="url(#arr)"/>
+<g class="sl-node out"><rect x="743.0" y="888" width="184" height="56" rx="0"/><text x="835.0" y="911.0" class="sl-t">16: Xuất file</text><text x="835.0" y="928.0" class="sl-s">Capacity HQ đủ 20 sheet</text></g>
+<path d="M743.0 916 H560 V92 H558.0" class="sl-line ref" marker-end="url(#arr)"/>
+<text x="572" y="560" class="sl-lbl" text-anchor="middle" transform="rotate(-90 572 560)">đầu ra tháng này = tham chiếu tháng sau</text>
+<path d="M835.0 944 V972" class="sl-line"/><path d="M205.0 972 H1275.0" class="sl-line"/>
+<text x="843.0" y="962" class="sl-lbl" text-anchor="start">gửi file đầu ra</text>
+<circle cx="205.0" cy="972" r="3" class="sl-dot"/><path d="M205.0 972 V992" class="sl-line" marker-end="url(#arr)"/>
+<g class="sl-node use"><rect x="145.0" y="994" width="120" height="56" rx="10"/><text x="205.0" y="1017.0" class="sl-t">Xem lại kế hoạch</text><text x="205.0" y="1034.0" class="sl-s">cùng Sản xuất sắp xếp</text></g>
+<circle cx="480.0" cy="972" r="3" class="sl-dot"/><path d="M480.0 972 V992" class="sl-line" marker-end="url(#arr)"/>
+<g class="sl-node use"><rect x="418.0" y="994" width="124" height="56" rx="10"/><text x="480.0" y="1017.0" class="sl-t">Tuyển dụng</text><text x="480.0" y="1034.0" class="sl-s">bố trí nghỉ phép</text></g>
+<circle cx="1015.0" cy="972" r="3" class="sl-dot"/><path d="M1015.0 972 V992" class="sl-line" marker-end="url(#arr)"/>
+<g class="sl-node use"><rect x="957.0" y="994" width="116" height="56" rx="10"/><text x="1015.0" y="1017.0" class="sl-t">Review, sắp xếp</text><text x="1015.0" y="1034.0" class="sl-s">line và người</text></g>
+<circle cx="1145.0" cy="972" r="3" class="sl-dot"/><path d="M1145.0 972 V992" class="sl-line" marker-end="url(#arr)"/>
+<g class="sl-node use"><rect x="1087.0" y="994" width="116" height="56" rx="10"/><text x="1145.0" y="1017.0" class="sl-t">Chuẩn bị máy</text><text x="1145.0" y="1034.0" class="sl-s">số máy móc cần</text></g>
+<circle cx="1275.0" cy="972" r="3" class="sl-dot"/><path d="M1275.0 972 V992" class="sl-line" marker-end="url(#arr)"/>
+<g class="sl-node use"><rect x="1217.0" y="994" width="116" height="56" rx="10"/><text x="1275.0" y="1017.0" class="sl-t">Nhận file</text><text x="1275.0" y="1034.0" class="sl-s">tháng hoặc từng tuần</text></g>
+<path d="M145.0 1022 H138 V104 H143.0" class="sl-line ref" marker-end="url(#arr)"/>
+<text x="148" y="560" class="sl-lbl" text-anchor="middle" transform="rotate(-90 148 560)">capacity cũ → dự đoán năng lực kỳ sau</text>
+</svg>
+          </div>
+          <p class="small muted swim-hint">Trên điện thoại, kéo ngang để xem hết sơ đồ.</p>
+          <p class="swim-legend"><span class="lg in"></span>File từ các phòng ban, việc IE làm <span class="lg app"></span>App tự làm <span class="lg chk"></span>Kiểm tra <span class="lg out"></span>Kết quả <span class="lg ref"></span>Tham chiếu (nét đứt) <span class="lg use"></span>Phòng ban dùng file đầu ra</p>
+          <details class="swim-more"><summary>Giải thích từng bước</summary>
+          <div class="pmap">
+            <div class="pm-lane pm-in" role="listitem">
+              <p class="pm-head">1 · Đầu vào (Nhập dữ liệu)</p>
+              <div class="pm-step"><b><span class="n">1</span>Tham chiếu: Capacity HQ tháng trước</b>Không phải dữ liệu đầu vào: đây là kết quả của tháng trước. App chỉ học từ đó danh mục khu, line, tiêu chuẩn DTB CBD và STF, cách gán nhân sự, mẫu file xuất. <span class="pm-sub">Chỉ nhập lại khi danh mục đổi.</span></div>
+              <div class="pm-step"><b><span class="n">2</span>File HR</b>Một sheet, mỗi dòng một người. App đếm trực tiếp, gián tiếp theo Plant / Dept / Line.</div>
+              <div class="pm-step"><b><span class="n">3</span>2 file planning</b>PRODUCTION PLAN (LASTING NB): kế hoạch từng bộ phận, từng line, từng ngày. PRODUCTION PLAN D: target ép outsole và Phylon theo model.</div>
+              <div class="pm-step"><b><span class="n">4a</span>Thư mục file PA</b>Phân tích công đoạn của từng model, từng mức target: số người trực tiếp, gián tiếp làm tiêu chuẩn Lean.</div>
+              <div class="pm-step"><b><span class="n">4b</span>File data rời</b>Cutting, Pre-stitching, HF, Silk, Nosew, EMB…: kế hoạch và số người của khu lẻ.</div>
+            </div>
+            <div class="pm-lane pm-do" role="listitem">
+              <p class="pm-head">2 · App tính</p>
+              <div class="pm-step"><b><span class="n">6</span>Gán nhân sự vào khu</b>Mỗi nhóm Plant / Dept / Line của HR vào một khu trên 표지. Nhóm mới thì gán tay một lần, app nhớ.</div>
+              <div class="pm-step"><b><span class="n">7</span>Chọn kỳ tính</b>Cả tháng, hoặc tuần 1 đến 5: Ráp, May, Dán lấy trung bình các ngày như sheet Lasting-may; khu khác lấy ngày cao nhất.</div>
+              <div class="pm-step"><b><span class="n">8</span>Tính từng line</b>Kế hoạch, Design, Running capa, takt. Lean = số người tiêu chuẩn của model đang chạy.</div>
+              <div class="pm-step"><b><span class="n">9</span>Stockfit, Outsole, khu lẻ</b>Stockfit theo line ráp, ép outsole theo cycle, khu lẻ theo file data.</div>
+              <div class="pm-step"><b><span class="n">10</span>Cộng lên</b>Theo khu, công đoạn, xưởng, toàn nhà máy. Dư/thiếu = hiện tại − Lean. PPH.</div>
+            </div>
+            <div class="pm-lane pm-chk" role="listitem">
+              <p class="pm-head">3 · Kiểm tra</p>
+              <div class="pm-step"><b><span class="n">11</span>Tổng người khớp HR</b>Tổng trên bảng bằng tổng file HR, không còn nhóm chưa gán khu.</div>
+              <div class="pm-step"><b><span class="n">12</span>Đủ tiêu chuẩn người</b>Model nào trong kế hoạch chưa có số người tiêu chuẩn thì bổ sung ở Danh mục.</div>
+              <div class="pm-step"><b><span class="n">13</span>Line mới, model không có kế hoạch</b>App liệt kê để IE xem lại.</div>
+            </div>
+            <div class="pm-lane pm-out" role="listitem">
+              <p class="pm-head">4 · Đầu ra</p>
+              <div class="pm-step"><b><span class="n">14</span>Lưu lần tính</b>Mỗi tháng lưu bao nhiêu lần cũng được; tháng lấy lần mới nhất.</div>
+              <div class="pm-step"><b><span class="n">15</span>Tổng quan</b>Xem theo tháng hoặc tuần, theo lần tính, so với lần trước.</div>
+              <div class="pm-step"><b><span class="n">16</span>Xuất file Capacity HQ</b>Đủ 20 sheet như file nhà máy, của cả tháng hoặc một tuần. Gửi HQ.</div>
+            </div>
+          </div>
+          </details>
+          <div class="pm-loop">
+            <div><b>Kiểm tra chưa đạt</b>Quay lại bước 6 (Gán nhân sự) hoặc sửa tiêu chuẩn ở Danh mục, app tính lại ngay.</div>
+            <div><b>Kế hoạch hoặc nhân sự thay đổi</b>Đưa file mới vào bước 2 hoặc 3, app tính lại; lưu thành lần tính mới của tháng.</div>
+          </div>
+
+          <h3 id="so-do-chi-tiet">Sơ đồ chi tiết theo file hướng dẫn</h3>
+          <p>Vẽ lại từ file “Trình tự các bước làm file Capacity HQ”: mỗi file đầu vào chạy vào sheet nào, công thức chính của từng sheet, rồi cộng lên 4 bảng của sheet 표지. Dòng nhỏ dưới tên mỗi cột là chỗ làm bước đó trong app.</p>
+          <div class="swim-wrap" tabindex="0" aria-label="Sơ đồ chi tiết, kéo ngang để xem hết trên điện thoại">
+<svg class="swim" viewBox="0 0 1340 770" role="img" aria-labelledby="pmTitle pmDesc" xmlns="http://www.w3.org/2000/svg">
+<title id="pmTitle">Process map Capacity HQ</title><desc id="pmDesc">Sơ đồ chi tiết theo file hướng dẫn Capacity HQ. Cột 1, file đầu vào: file HR, kế hoạch NB, thư mục PA, Capacity HQ tháng trước, kế hoạch D, file data rời. Cột 2, sheet dữ liệu: HR_An Giang, Capa-STT và ASS (C2B) của Plant A, C, E, DTB CBD, STF STANDARD, Cycle OS-Phy, TOTAL của file rời. Cột 3, tính từng khu: Lasting-may A, C, E; Stockfit; OS PHY; các khu data rời. Số người hiện tại của mọi khu lấy từ HR_An Giang. Cột 4, sheet 표지: bảng 2 xưởng A, bảng 3 xưởng B, C, D, bảng 4 xưởng E, cộng lên bảng 1 tóm tắt. Cột 5: kiểm tra tổng người khớp HR; chưa đạt thì dò lại khu và app tính lại; đạt thì xuất Capacity HQ và gửi các phòng ban.</desc>
+<defs><marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="sl-head bus"/></marker></defs>
+<rect x="10" y="0" width="210" height="50" rx="12" class="sl-lab"/>
+<text x="115.0" y="21" class="sl-ln">1: File đầu vào</text><text x="115.0" y="39" class="sl-s">trong app: Nhập dữ liệu</text>
+<rect x="270" y="0" width="230" height="50" rx="0" class="sl-lab"/>
+<text x="385.0" y="21" class="sl-ln">2: Sheet dữ liệu</text><text x="385.0" y="39" class="sl-s">app tự đọc, Gán nhân sự</text>
+<rect x="560" y="0" width="290" height="50" rx="0" class="sl-lab"/>
+<text x="705.0" y="21" class="sl-ln">3: Tính từng khu</text><text x="705.0" y="39" class="sl-s">trong app: Chi tiết khu vực</text>
+<rect x="895" y="0" width="200" height="50" rx="0" class="sl-lab"/>
+<text x="995.0" y="21" class="sl-ln">4: Sheet 표지</text><text x="995.0" y="39" class="sl-s">trong app: Tổng quan</text>
+<rect x="1130" y="0" width="200" height="50" rx="0" class="sl-lab"/>
+<text x="1230.0" y="21" class="sl-ln">5: Kiểm tra, xuất file</text><text x="1230.0" y="39" class="sl-s">trong app: Kiểm tra, Xuất Excel</text>
+<g class="sl-node in"><rect x="10" y="78" width="210" height="66" rx="12"/><text x="115.0" y="102" class="sl-t">File HR</text><text x="115.0" y="121" class="sl-s">Phòng Nhân sự, ngày gần nhất</text><text x="115.0" y="138" class="sl-s">mỗi dòng một người</text></g>
+<g class="sl-node in"><rect x="10" y="168" width="210" height="66" rx="12"/><text x="115.0" y="192" class="sl-t">Kế hoạch NB</text><text x="115.0" y="211" class="sl-s">Phòng Kế hoạch</text><text x="115.0" y="228" class="sl-s">KH từng cell, từng ngày cả tháng</text></g>
+<g class="sl-node in"><rect x="10" y="258" width="210" height="66" rx="12"/><text x="115.0" y="282" class="sl-t">Thư mục PA</text><text x="115.0" y="301" class="sl-s">người trực tiếp, gián tiếp</text><text x="115.0" y="318" class="sl-s">theo model và mức target</text></g>
+<g class="sl-node ref"><rect x="10" y="348" width="210" height="66" rx="12"/><text x="115.0" y="372" class="sl-t">Capacity HQ tháng trước</text><text x="115.0" y="391" class="sl-s">DTB CBD, STF STANDARD</text><text x="115.0" y="408" class="sl-s">danh mục khu, line</text></g>
+<g class="sl-node in"><rect x="10" y="470" width="210" height="66" rx="12"/><text x="115.0" y="494" class="sl-t">Kế hoạch D</text><text x="115.0" y="513" class="sl-s">target ép outsole, Phylon</text><text x="115.0" y="530" class="sl-s">chia mã hàng AG và CC</text></g>
+<g class="sl-node in"><rect x="10" y="600" width="210" height="66" rx="12"/><text x="115.0" y="624" class="sl-t">File data rời</text><text x="115.0" y="643" class="sl-s">Cutting, Pre-stitching, HF</text><text x="115.0" y="660" class="sl-s">Silk, Nosew, EMB…</text></g>
+<g class="sl-node app"><rect x="270" y="78" width="230" height="84" rx="12"/><text x="385.0" y="102" class="sl-t">HR_An Giang</text><text x="385.0" y="121" class="sl-s">Pivot: cột trực tiếp / gián tiếp</text><text x="385.0" y="138" class="sl-s">dòng Plant, Dept, Line; bỏ total</text><text x="385.0" y="155" class="sl-s">→ số người hiện tại mọi khu</text></g>
+<g class="sl-node app"><rect x="270" y="172" width="230" height="106" rx="12"/><text x="385.0" y="196" class="sl-t">Capa-STT / ASS (C2B)</text><text x="385.0" y="215" class="sl-s">Plant A, C, E</text><text x="385.0" y="232" class="sl-s">File 1: số người tiêu chuẩn</text><text x="385.0" y="249" class="sl-s">File 2: KH từng cell theo mã hàng</text><text x="385.0" y="266" class="sl-s">→ 1 file May, 1 file Ráp</text></g>
+<g class="sl-node app"><rect x="270" y="292" width="230" height="66" rx="12"/><text x="385.0" y="316" class="sl-t">DTB CBD</text><text x="385.0" y="335" class="sl-s">tiêu chuẩn C2B theo mã hàng</text><text x="385.0" y="352" class="sl-s">mục tiêu, số người</text></g>
+<g class="sl-node app"><rect x="270" y="372" width="230" height="50" rx="12"/><text x="385.0" y="396" class="sl-t">STF STANDARD</text><text x="385.0" y="415" class="sl-s">tiêu chuẩn chuyền STF</text></g>
+<g class="sl-node app"><rect x="270" y="470" width="230" height="66" rx="12"/><text x="385.0" y="494" class="sl-t">Cycle OS-Phy</text><text x="385.0" y="513" class="sl-s">model, cycle, khuôn</text><text x="385.0" y="530" class="sl-s">kế hoạch ép theo ngày</text></g>
+<g class="sl-node app"><rect x="270" y="600" width="230" height="66" rx="12"/><text x="385.0" y="624" class="sl-t">TOTAL (nhập capa HQ)</text><text x="385.0" y="643" class="sl-s">KH và số người từng khu lẻ</text><text x="385.0" y="660" class="sl-s">sheet tổng của file rời</text></g>
+<g class="sl-node app"><rect x="560" y="78" width="290" height="190" rx="0"/><text x="574" y="102" class="sl-t l">NB 제조 재봉 Lasting-may (A, C, E)</text><text x="574" y="121" class="sl-s l">Line: đánh số từ trên xuống</text><text x="574" y="138" class="sl-s l">Takt = giờ làm × 0,95</text><text x="574" y="155" class="sl-s l">Model, Capa, KH 8h ← file C2B</text><text x="574" y="172" class="sl-s l">KH so với Capa = KH ÷ Running capa</text><text x="574" y="189" class="sl-s l">CBD ← DTB CBD</text><text x="574" y="206" class="sl-s l">Lean TT/GT ← mã hàng nhiều người nhất</text><text x="574" y="223" class="sl-s l">Hiện tại ← HR_An Giang</text><text x="574" y="240" class="sl-s l">Diff = hiện tại − Lean</text><text x="574" y="257" class="sl-s l">PPH = KH ÷ số người ÷ giờ làm</text></g>
+<g class="sl-node app"><rect x="560" y="300" width="290" height="104" rx="12"/><text x="574" y="324" class="sl-t l">제조준비 Stockfit</text><text x="574" y="343" class="sl-s l">Lean STF C2B ← STF STANDARD</text><text x="574" y="360" class="sl-s l">các cột khác tính như C2B</text><text x="574" y="377" class="sl-s l">STF1st, Washing-UV, Buffing, Painting:</text><text x="574" y="394" class="sl-s l">nhập tay số người theo Lean</text></g>
+<g class="sl-node app"><rect x="560" y="424" width="290" height="121" rx="12"/><text x="574" y="448" class="sl-t l">기술동 OS PHY</text><text x="574" y="467" class="sl-s l">Model, Capa, KH ← Cycle OS-Phy</text><text x="574" y="484" class="sl-s l">Takt = giờ làm × 0,9</text><text x="574" y="501" class="sl-s l">Design 100% giờ, Running 90% giờ</text><text x="574" y="518" class="sl-s l">Mold need → số người ép</text><text x="574" y="535" class="sl-s l">Trimming, cắt: theo sản lượng người</text></g>
+<g class="sl-node app"><rect x="560" y="570" width="290" height="104" rx="12"/><text x="574" y="594" class="sl-t l">Khu data rời</text><text x="574" y="613" class="sl-s l">Stitching A, Pre-stitching B, E</text><text x="574" y="630" class="sl-s l">KH: theo KH tháng của từng khu</text><text x="574" y="647" class="sl-s l">Lean: số người trong file rời</text><text x="574" y="664" class="sl-s l">Computer stitching: theo PA</text></g>
+<g class="sl-node out"><rect x="895" y="78" width="200" height="66" rx="0"/><text x="995.0" y="102" class="sl-t">Bảng 2: Xưởng A</text><text x="995.0" y="121" class="sl-s">Lasting-may A, Stockfit</text><text x="995.0" y="138" class="sl-s">Stitching A (file rời)</text></g>
+<g class="sl-node out"><rect x="895" y="190" width="200" height="84" rx="0"/><text x="995.0" y="214" class="sl-t">Bảng 3: Xưởng B, C, D</text><text x="995.0" y="233" class="sl-s">Lasting-may C, Stockfit</text><text x="995.0" y="250" class="sl-s">OS PHY (xưởng D)</text><text x="995.0" y="267" class="sl-s">Pre-stitching B (file rời)</text></g>
+<g class="sl-node out"><rect x="895" y="310" width="200" height="66" rx="0"/><text x="995.0" y="334" class="sl-t">Bảng 4: Xưởng E</text><text x="995.0" y="353" class="sl-s">Lasting-may E, Stockfit</text><text x="995.0" y="370" class="sl-s">Pre-stitching E (file rời)</text></g>
+<g class="sl-node out"><rect x="895" y="470" width="200" height="66" rx="0"/><text x="995.0" y="494" class="sl-t">Bảng 1: Tóm tắt</text><text x="995.0" y="513" class="sl-s">dư / thiếu người toàn công ty</text><text x="995.0" y="530" class="sl-s">cộng từ bảng 2, 3, 4</text></g>
+<g class="sl-node note"><rect x="1130" y="78" width="200" height="104" rx="12"/><text x="1230.0" y="102" class="sl-t">App làm thay</text><text x="1230.0" y="121" class="sl-s">Cột 2 đến 4 app tự tính</text><text x="1230.0" y="138" class="sl-s">từ file ở cột 1. IE chỉ</text><text x="1230.0" y="155" class="sl-s">nhập file, gán nhân sự,</text><text x="1230.0" y="172" class="sl-s">kiểm tra và xuất file.</text></g>
+<g class="sl-node in"><rect x="1130" y="290" width="200" height="84" rx="12"/><text x="1230.0" y="314" class="sl-t">Dò lại khu</text><text x="1230.0" y="333" class="sl-s">gán nhóm HR còn thiếu</text><text x="1230.0" y="350" class="sl-s">bổ sung tiêu chuẩn</text><text x="1230.0" y="367" class="sl-s">app tính lại ngay</text></g>
+<g class="sl-node chk"><path d="M1230.0 447 L1330.0 503 L1230.0 559 L1130.0 503 Z"/><text x="1230.0" y="492" class="sl-t">Kiểm tra</text><text x="1230.0" y="510" class="sl-s">HR_An Giang R2 = “-”</text><text x="1230.0" y="526" class="sl-s">tổng người khớp HR</text></g>
+<g class="sl-node out"><rect x="1130" y="592" width="200" height="66" rx="12"/><text x="1230.0" y="616" class="sl-t">Xuất Capacity HQ</text><text x="1230.0" y="635" class="sl-s">20 sheet như file gốc</text><text x="1230.0" y="652" class="sl-s">cả tháng hoặc một tuần</text></g>
+<g class="sl-node use"><rect x="1130" y="690" width="200" height="66" rx="12"/><text x="1230.0" y="714" class="sl-t">Gửi phòng ban</text><text x="1230.0" y="733" class="sl-s">Kế hoạch, Nhân sự, Sản xuất,</text><text x="1230.0" y="750" class="sl-s">Bảo trì, HQ</text></g>
+<path d="M220 111 H268" class="sl-line " marker-end="url(#arr)"/>
+<path d="M220 201 H268" class="sl-line " marker-end="url(#arr)"/>
+<path d="M220 291 H245 V262 H268" class="sl-line " marker-end="url(#arr)"/>
+<path d="M220 381 H245 V325 H268" class="sl-line ref" marker-end="url(#arr)"/>
+<path d="M245 381 V397 H268" class="sl-line ref" marker-end="url(#arr)"/>
+<path d="M220 503 H268" class="sl-line " marker-end="url(#arr)"/>
+<path d="M220 633 H268" class="sl-line " marker-end="url(#arr)"/>
+<path d="M500 111 H558" class="sl-line bus" marker-end="url(#arrB)"/>
+<path d="M530 111 V590" class="sl-line bus"/>
+<circle cx="530" cy="111" r="3" class="sl-dot bus"/>
+<path d="M530 318 H558" class="sl-line bus" marker-end="url(#arrB)"/>
+<path d="M530 440 H558" class="sl-line bus" marker-end="url(#arrB)"/>
+<path d="M530 590 H558" class="sl-line bus" marker-end="url(#arrB)"/>
+<path d="M500 225 H558" class="sl-line " marker-end="url(#arr)"/>
+<path d="M500 325 H515 V250 H558" class="sl-line " marker-end="url(#arr)"/>
+<path d="M500 397 H558" class="sl-line " marker-end="url(#arr)"/>
+<path d="M500 503 H558" class="sl-line " marker-end="url(#arr)"/>
+<path d="M500 633 H558" class="sl-line " marker-end="url(#arr)"/>
+<path d="M850 173 H872 M850 352 H872 M850 484 H872 M850 622 H872 M872 111 V622" class="sl-line "/>
+<path d="M872 111 H893" class="sl-line " marker-end="url(#arr)"/>
+<path d="M872 232 H893" class="sl-line " marker-end="url(#arr)"/>
+<path d="M872 343 H893" class="sl-line " marker-end="url(#arr)"/>
+<text x="884" y="420" class="sl-lbl " text-anchor="middle" transform="rotate(-90 884 420)">cộng theo xưởng</text>
+<path d="M1095 111 H1112 M1095 232 H1112 M1095 343 H1112 M1112 111 V440 H995" class="sl-line "/>
+<path d="M995 440 V468" class="sl-line " marker-end="url(#arr)"/>
+<path d="M1095 503 H1128" class="sl-line " marker-end="url(#arr)"/>
+<path d="M1230.0 447 V376" class="sl-line warn" marker-end="url(#arrW)"/>
+<text x="1238.0" y="418" class="sl-lbl warn" text-anchor="start">Chưa đạt</text>
+<path d="M1230.0 559 V590" class="sl-line ok" marker-end="url(#arrO)"/>
+<text x="1238.0" y="580" class="sl-lbl ok" text-anchor="start">Đạt</text>
+<path d="M1230.0 658 V688" class="sl-line " marker-end="url(#arr)"/>
+</svg>
+          </div>
+          <p class="swim-legend"><span class="lg in"></span>File đầu vào <span class="lg ref"></span>Tham chiếu <span class="lg app"></span>Sheet app tự tính <span class="lg out"></span>Sheet 표지, file xuất <span class="lg chk"></span>Kiểm tra <span class="lg bus"></span>Số người hiện tại từ HR_An Giang</p>
+        </section>
+
+        <section id="lan-dau">
+          <h2>Lần đầu sử dụng</h2>
+          <p>File Capacity HQ là <b>kết quả đầu ra</b> của app. Lần đầu, app cần một file Capacity HQ IE đã làm tháng trước để tham chiếu: học danh mục khu, line, tiêu chuẩn và mẫu file xuất. App không lấy số kế hoạch hay nhân sự từ file này. Việc này chỉ làm một lần; chỉ làm lại khi danh mục thay đổi nhiều (thêm khu, đổi line).</p>
+          <ol class="steps">
+            <li><b>Mở tab <span class="ui">Nhập dữ liệu</span></b>Lần đầu mở, app tự vào tab này.</li>
+            <li><b>Ở ô <span class="ui">Bước 1</span>, bấm <span class="ui">Chọn file Capacity HQ</span></b>Chọn file Capacity HQ tháng gần nhất (file có các sheet 표지, NB 제조 재봉 Lasting-may, Stockfit, OS PHY, DTB CBD, STF STANDARD, HR_AnGiang…). Cũng có thể kéo thả file vào ô.</li>
+            <li><b>Chờ vài giây</b>App đọc khoảng 150 khu, toàn bộ line C2B, bảng tiêu chuẩn và cách gán nhân sự của file đó. Xong, app chuyển sang tab <span class="ui">Tổng quan</span>, hiện đúng số của file cũ.</li>
+            <li><b>Xem lại phần gán nhân sự “tự đoán”</b>Vào tab <span class="ui">Gán nhân sự</span>, bấm bộ lọc <span class="ui">Tự đoán</span>. Đây là các nhóm mà file cũ đếm bằng tay (văn phòng, bảo trì, tổ phụ outsole…). Nếu đúng, bấm <span class="ui">Xác nhận tất cả tự đoán</span>. Xem chi tiết ở mục <a href="#gan-nhan-su">Gán nhân sự</a>.</li>
+          </ol>
+          <div class="note"><b>Kiểm tra nhanh</b>Sau bước này, số trên tab Tổng quan phải giống sheet 표지 của file vừa nhập. Nếu khác, xem tab <span class="ui">Kiểm tra</span>.</div>
+        </section>
+
+        <section id="hang-thang">
+          <h2>Việc mỗi tháng</h2>
+          <p>Từ tháng thứ hai, bạn không cần mở file Capacity HQ nữa. Chỉ cần làm theo thứ tự sau, tất cả ở tab <span class="ui">Nhập dữ liệu</span>:</p>
+          <ol class="steps">
+            <li><b>Bước 2 · Danh sách nhân sự</b>Đưa vào file HR mới nhất. App chỉ đọc sheet tên <code>List…</code> (ví dụ <code>List 12.16</code>), kể cả khi sheet đó bị ẩn; có nhiều sheet List thì lấy ngày mới nhất. Sheet này có các cột <code>Empcd</code>, <code>PLANT</code>, <code>DEPT</code>, <code>LINE</code>, <code>Trực tiếp/gián tiếp</code>. Không cần pivot hay copy sang sheet nào. Có file HR mới lúc nào thì đưa vào lúc đó.</li>
+            <li><b>Bước 3 · Kế hoạch sản xuất</b>Bấm <span class="ui">Chọn file kế hoạch</span> và chọn cùng lúc 2 file planning: <code>PRODUCTION PLAN (LASTING NB) …</code> và <code>PRODUCTION PLAN D</code>. Xem bảng dưới để biết app lấy gì. App vẫn nhận file có các sheet <code>Capa-ASS (C2B)_PLANT A</code>, <code>Capa-STT (C2B)_PLANT A</code>… như trước.</li>
+          </ol>
+          <p>Mỗi ô của 4 bước liệt kê các file đang dùng; nút <span class="ui">Bỏ</span> cạnh một file đưa các số của file đó về số trong file Capacity HQ. Muốn làm lại từ đầu, bấm <span class="ui">Tạo lần tính mới</span> ở đầu tab: mọi bước trở về trống. Phần chưa lưu được tự lưu thành một lần tính trong Lịch sử trước khi xoá; các lần đã lưu vẫn còn.</p>
+          <table class="plain"><thead><tr><th>File</th><th>App lấy</th></tr></thead><tbody>
+            <tr><td>Production Plan (Lasting NB)</td><td>Mỗi bộ phận một sheet (ASS, STT, STF, CUTTING, PRE-STT, OS, STF 1st, COMP-STT, INSOLE, EMB…). Bộ phận có nhiều bản (ASS 12.01 ẩn, ASS 12.03) thì lấy bản đang hiện và mới nhất. BUILD CODE P1 = Xưởng A, P3 = Xưởng C, P5 = Xưởng E. Line lấy theo cột <b>New line</b>: P314 là line 14 Xưởng C. Dòng 8H là kế hoạch 8 giờ, dòng OT là tăng ca. Mỗi tháng có kế hoạch trong file (ví dụ 12/2026 và 01/2027) được tính thành một tháng riêng, dùng chung nhân sự, danh mục và file data rời; chọn tháng ở Tổng quan hoặc Chi tiết khu vực. Tháng chỉ có vài ngày đầu (dưới 7 ngày) thì chưa tính.<br><b>Ráp, may</b>: kế hoạch từng line, từng model, từng ngày, tính như sheet Capa C2B.<br><b>Cutting, Insole, Computer stitching, Embroider</b>: kế hoạch theo xưởng, điền vào khu cùng tên trên 표지 (nếu khu đó không theo kế hoạch ráp).<br><b>Insole của 기술부</b>: kế hoạch lấy ở bảng SUMMARY PLAN BY MODEL của sheet INSOLE, chỉ các dòng cột VENDOR là ANGIANG (ACTIVE, ORTHOLITE là hàng mua ngoài).<br><b>Pre-stitching (PRE-STT)</b> và bộ phận còn lại: hiện để tham khảo. Các khu rời của xưởng B, E (ATOM, Skiving, HF, Silk, Nosew, Swing arm…) lấy kế hoạch và số người từ file data rời.</td></tr>
+            <tr><td>Production Plan D</td><td>Sheet có ngày mới nhất (ví dụ 12.01). Target ép <b>Outsole</b> và <b>Phylon</b> của từng model, An Giang và Củ Chi, được chia cho các máy ép của model đó theo tỷ lệ cũ (Danh mục → Outsole, Phylon). Khi xuất Excel, target mới được ghi vào sheet Cycle OS-Phy. CMP để tham khảo.</td></tr>
+          </tbody></table>
+          <ol class="steps" start="4" style="counter-reset: st 3">
+            <li><b>Bước 4 · File PA và file data rời</b>Thả chung vào một ô: thư mục PA, các file data Cutting, Pre-stitching, HF, Silk, Nosew, EMB… và bảng chu kỳ khu tập trung (Buffing, Insole, Painting). App tự nhận từng loại file. Với bảng chu kỳ, số người = kế hoạch từng model trong ngày cao nhất × chu kỳ ÷ thời gian làm việc, nên cần nhập file planning ở Bước 3 trước. Dòng tổng của các line đánh số (ví dụ Computer Stitching 01…32) được chia theo tỉ lệ cũ. Xem mục <a href="#file-pa">File PA</a> và <a href="#data-roi">File data rời</a>.</li>
+            <li><b>Xem tab <span class="ui">Kiểm tra</span></b>Mọi dòng phải có dấu xanh. Nếu báo nhóm nhân sự chưa gán, sang tab <span class="ui">Gán nhân sự</span> để gán.</li>
+            <li><b>Bấm <span class="ui">Xuất Excel</span></b>Nút ở góc trên bên phải. File tải về là file Capacity HQ đủ 20 sheet như của nhà máy, với HR, kế hoạch và số mới; Excel tự tính lại khi mở.</li>
+            <li><b>Bấm <span class="ui">Lưu lần tính</span></b>Nút ở góc trên. Mỗi lần lưu là một lần chốt. Kế hoạch thay đổi thì tính lại và lưu tiếp, không giới hạn số lần trong tháng; lần trước không bị thay. Xem mục <a href="#lich-su">Lưu theo tháng, lịch sử</a>.</li>
+          </ol>
+          <p><code>ASS</code> (Assembly) là ráp, <code>STT</code> (Stitching) là may.</p>
+        </section>
+
+        <section id="doc-ket-qua">
+          <h2>Đọc kết quả</h2>
+          <h3>Tab Tổng quan</h3>
+          <ul>
+            <li><b>Bốn ô số trên cùng</b>: tổng tiêu chuẩn Lean, số người hiện tại, dư/thiếu và kế hoạch một ngày của ráp (so với running capa).</li>
+            <li><b>Theo xưởng</b> và <b>Theo công đoạn</b>: giống bảng 1 của sheet 표지. Xưởng B, C, D tách riêng: B là Pre-stitching (HF, Nosew, Silk), Computer stitching và Embroider (kể cả khu ghi _Plant C), Cutting INF; D là O/S, P/L, Insole; còn lại là C. Trong file Excel xuất ra, 표지 vẫn gộp B, C, D như file gốc.</li>
+            <li><b>Thiếu người nhiều nhất / Dư người nhiều nhất</b>: các khu trực tiếp cần chú ý trước.</li>
+            <li><b>So với các tháng trước</b>: 6 tháng gần nhất (lần tính mới nhất của mỗi tháng), kèm mức tăng giảm so với tháng trước.</li>
+          </ul>
+          <h3>Dư / thiếu</h3>
+          <p>Dư / thiếu = số người hiện tại − tiêu chuẩn Lean.</p>
+          <ul>
+            <li><span class="num-short">Số âm, màu đỏ</span>: thiếu người so với Lean.</li>
+            <li><span class="num-over">Số dương, màu xanh lá</span>: dư người so với Lean.</li>
+            <li>Đưa chuột vào số để xem “Thiếu … người” hoặc “Dư … người”.</li>
+          </ul>
+          <h3>Tab Chi tiết khu vực</h3>
+          <p>Chọn xưởng ở trên cùng (<span class="ui">Xưởng A</span>, <span class="ui">Xưởng B</span>, <span class="ui">Xưởng C</span>, <span class="ui">Xưởng D</span>, <span class="ui">Xưởng E</span>). Mỗi khu một dòng, cuối mỗi công đoạn có dòng cộng. Bấm mũi tên cạnh tên khu để xem từng line: model, takt, capa, kế hoạch 8 giờ và tăng ca, CBD, Lean và số người hiện tại của line đó. Ô tìm kiếm tìm được theo tên khu, line hoặc model.</p>
+          <p>Các nhãn nhỏ cạnh tên: <code>C2B</code>, <code>Stockfit</code>, <code>O/S</code>, <code>P/L</code> cho biết khu được tính từ đâu; <code>gián tiếp</code> là dòng nhân sự gián tiếp; <code>mới</code> là line có trong kế hoạch nhưng chưa có trong danh mục; <code>thiếu TC</code> là model chưa có tiêu chuẩn.</p>
+        </section>
+
+        <section id="gan-nhan-su">
+          <h2>Gán nhân sự</h2>
+          <p>Mỗi nhóm Plant / Dept / Line trong file HR phải được tính vào một khu trên 표지. App đã học cách gán từ file Capacity cũ và nhớ cho các tháng sau. Bạn chỉ cần vào tab này khi:</p>
+          <ul>
+            <li>Tab Kiểm tra báo có nhóm <b>chưa gán</b> (thường do HR có line hoặc tổ mới).</li>
+            <li>Có nhóm <b>tự đoán</b> cần xác nhận.</li>
+            <li>Một tổ chuyển sang khu khác.</li>
+          </ul>
+          <h3>Cách gán</h3>
+          <ol>
+            <li>Bấm bộ lọc <span class="ui">Chưa gán</span> hoặc gõ tên tổ vào ô tìm kiếm.</li>
+            <li>Nhân sự khác (văn phòng, giám sát, kho, bảo trì…): chọn dòng ở cột <span class="ui">Sheet 기타인원</span>, theo phân loại và bộ phận như sheet 기타인원 trong file Excel. App tự điền cột <span class="ui">Tính vào khu</span> bằng khu trên 표지 mà dòng đó được cộng vào, đúng đường đi của Excel: HR → 기타인원 → 표지. Khi xuất Excel, mã của dòng 기타인원 được ghi vào cột CT1 của nhóm này để sheet 기타인원 đếm được.</li>
+            <li>Ở cột <span class="ui">Tính vào khu</span>, chọn khu đúng. Danh sách khu xếp theo xưởng và công đoạn.</li>
+            <li>Với khu C2B và Stockfit, chọn thêm <span class="ui">Line</span> để số người hiện ra ở đúng line. Để “cả khu” nếu tổ phục vụ chung.</li>
+            <li>App lưu ngay, không cần bấm Lưu.</li>
+          </ol>
+          <p>Với nhóm tự đoán: bấm <span class="ui">Đúng</span> trên từng dòng, hoặc <span class="ui">Xác nhận tất cả tự đoán</span> khi đã xem hết.</p>
+        </section>
+
+        <section id="data-roi">
+          <h2>File data rời</h2>
+          <p>Các khu như Cutting, Pre-stitching, HF, Silk Screen, Nosew, Embroider, Swing arm, Travelling… không có sheet tính riêng trong file Capacity. Số của chúng nằm ở các file data. Kế hoạch và số người của các khu này lấy theo file data, không lấy kế hoạch PRE-STT của file planning. App đọc hai kiểu bảng tổng hợp:</p>
+          <ul>
+            <li>Sheet <code>TOTAL (nhập capa HQ)</code>: cột C tên công đoạn, D kế hoạch, E số người, F số người IE đã chỉnh. Có số ở cột F thì app lấy cột F và làm tròn lên (ví dụ 384,06 → 385), giống cách IE nhập vào 표지. Ô F ghi ngày hoặc số khác xa cột E thì app bỏ qua.</li>
+            <li>Bảng có tiêu đề <code>AREA / Khu vực</code>, bên cạnh có cột <code>PLAN</code>, <code>DIRECT</code>, <code>INDIRECT</code> (ví dụ sheet Summary của file Cutting).</li>
+          </ul>
+          <p>Tên công đoạn trong file data phải giống tên khu trên 표지. App bỏ qua chữ hoa thường, khoảng trắng, đuôi “_Plant B” và ghi chú tiếng Việt trong ngoặc. Xưởng lấy theo chữ “PLANT B / PLANT E” trong tên hoặc tiêu đề sheet.</p>
+          <p>Sau khi nhập, app hiện bảng <span class="ui">Kết quả lần nhập data gần nhất</span>: khu nào đổi số (số cũ → số mới), và các dòng <b>chưa có khu trong danh mục</b>. Dòng chưa có khu thì không được tính. Thường gặp:</p>
+          <ul>
+            <li><b>Một dòng tổng của nhiều khu</b>, ví dụ “COMPUTER STITCHING_PLANT B” trong khi 표지 chia theo từng máy. Hãy chia số ở Danh mục → Khu nhập tay.</li>
+            <li><b>Tên khác nhau</b> giữa file data và 표지. Sửa tên trong file data cho giống rồi nhập lại.</li>
+          </ul>
+          <p>Kế hoạch của khu nhập tay cũng là Design capa, trừ khi IE đã đặt Design riêng; khi đó app giữ Design cũ.</p>
+        </section>
+
+        <section id="file-pa">
+          <h2>File PA: tiêu chuẩn người theo model</h2>
+          <p>File phân tích công đoạn (PA) cho biết một model cần bao nhiêu người ở mỗi công đoạn, với một mức target. App dùng các số này làm tiêu chuẩn Lean thay cho việc gõ tay vào DTB CBD.</p>
+          <ol class="steps">
+            <li><b>Vào <span class="ui">Nhập dữ liệu</span>, ô <span class="ui">Bước 4 · Số người trực tiếp, gián tiếp</span></b>Bấm <span class="ui">Chọn thư mục</span> rồi chọn thư mục chứa các file PA. Thư mục con cũng được đọc, ví dụ <code>U2010 (Target 800prs)</code> và <code>U2010 (Target 1000prs)</code>. Cũng có thể kéo thả cả thư mục vào ô, hoặc bấm <span class="ui">Chọn file</span> để chọn từng file.</li>
+            <li><b>Xem bảng “Tiêu chuẩn đọc từ file PA”</b>Mỗi dòng là một model, một công đoạn, một mức target. Số cũ → số mới được ghi rõ khi có thay đổi.</li>
+          </ol>
+          <table class="plain"><thead><tr><th>App đọc</th><th>Ở đâu trong file</th></tr></thead><tbody>
+            <tr><td>Model</td><td>Tên file, bỏ ngày, chữ PA, tên công đoạn và phần trong ngoặc: <code>20251203 PA C2B U2010 (800prs).xlsx</code> → U2010. Tên file chỉ là model (<code>MR530.xlsx</code>) cũng được. Nếu tên file không có model, app lấy ô Model trong sheet.</td></tr>
+            <tr><td>Target</td><td>Ô Target Output/day trong sheet; nếu trống thì lấy số trong ngoặc ở tên file (800prs).</td></tr>
+            <tr><td>Trực tiếp</td><td>Ô <b>Direct Standard Labor by process</b> (số người xếp theo từng công đoạn) ở đầu sheet Line Balancing (STT, ASS, STF, COM-A, 1st STF, Washing…); sheet không có ô này thì lấy ô <b>IE Std Labor</b>.</td></tr>
+            <tr><td>Gián tiếp</td><td>Tổng bảng <b>Water Spider Allocation</b> cuối sheet: Water spider, Team leader, Supporting, QC, Cleaning, Repair.</td></tr>
+            <tr><td>Cutting</td><td>Sheet CAPA của file PA Cutting offline / online: cột TOTAL MANPOWER của dòng model có kế hoạch.</td></tr>
+          </tbody></table>
+          <p><b>Số nào được dùng để tính.</b> Stitching, Assembly và Stockfitting được ghi vào DTB CBD (Danh mục → Tiêu chuẩn) đúng mức target, gồm cả số gián tiếp. Line nào chạy model đó thì app lấy mức target của file PA, dù khác Design capa của line (ví dụ PA PZ530 “STT.1100 - ASS.1050”: line ráp 1050 dùng May 58 người của mức 1100); model chưa có PA thì lấy mức DTB CBD gần Design capa nhất. Với line Stockfit chính, số PA được ưu tiên hơn STF STANDARD. Các công đoạn khác (1st STF, Washing, UV, Treatment, Cutting) hiện để tham khảo; nhập vào khu tương ứng ở Danh mục nếu cần.</p>
+          <div class="note"><b>Cùng model, cùng công đoạn, cùng target ở nhiều file</b>App dùng bản <b>cập nhật mới nhất</b>: xem ô UPDATE DATE trong sheet; không có thì lấy ngày ở đầu tên file (ví dụ 20251203); không có nữa thì lấy ngày sửa file. Cùng ngày thì file PA riêng được ưu tiên hơn file Summary. Cột <span class="ui">Cập nhật</span> trong bảng ghi ngày của bản được dùng và số bản cũ hơn đã bỏ qua. Đưa thư mục mới vào lúc nào cũng được, số mới thay số cũ của đúng mức target đó.</div>
+        </section>
+
+        <section id="danh-muc">
+          <h2>Sửa danh mục</h2>
+          <p>Tab <span class="ui">Danh mục</span> thay cho việc sửa và kéo công thức trong Excel. Gõ số mới, bấm ra ngoài ô hoặc Enter: app lưu và tính lại ngay.</p>
+          <table class="plain"><thead><tr><th>Mục</th><th>Dùng để</th></tr></thead><tbody>
+            <tr><td>Khu nhập tay</td><td>Kế hoạch, Design, Running và Lean của các khu không có sheet tính riêng. Cột Ghi chú cho biết số lấy từ file data nào.</td></tr>
+            <tr><td>Line C2B</td><td>Design capa từng line ráp / may. Để trống thì lấy theo kế hoạch 8 giờ. Cột Running chỉ dùng khi muốn gõ đè.</td></tr>
+            <tr><td>Stockfit</td><td>Các khu Stockfit 1st, Mid wash + UV, Outsole washing, Buffing, Painting. Line Stockfit chính tự lấy theo line ráp.</td></tr>
+            <tr><td>Outsole (cycle)</td><td>Dữ liệu ép outsole như sheet Cycle OS-Phy: số khuôn, đôi/khuôn, thời gian ép, target, năng suất cắt tỉa. App tính lại số người ép, cắt tỉa, cắt.</td></tr>
+            <tr><td>Tiêu chuẩn</td><td>Bảng DTB CBD (số người theo model và công đoạn) và STF STANDARD (tiêu chuẩn Stockfit theo model).</td></tr>
+            <tr><td>Thông số</td><td>Thời gian làm việc, hệ số takt 0,95, giờ tính PPH, giờ tăng ca, một ca ép outsole 27.000 giây, hệ số running outsole 0,87.</td></tr>
+          </tbody></table>
+        </section>
+
+        <section id="kiem-tra">
+          <h2>Kiểm tra</h2>
+          <p>Tab <span class="ui">Kiểm tra</span> làm thay các bước soát tay:</p>
+          <ul>
+            <li><b>Tổng người khớp với HR</b>: tổng trên bảng phải bằng tổng file HR (thay ô kiểm R2 của sheet HR_AnGiang).</li>
+            <li><b>Nhóm nhân sự chưa gán</b>: những người chưa được tính vào khu nào.</li>
+            <li><b>Nhóm tự đoán</b>: cần xác nhận một lần.</li>
+            <li><b>Line thiếu tiêu chuẩn</b> và <b>model chưa có trong DTB CBD</b>: cần bổ sung ở Danh mục → Tiêu chuẩn.</li>
+            <li><b>Line mới trong kế hoạch</b>: app tự thêm, Design lấy theo kế hoạch 8 giờ.</li>
+          </ul>
+          <p>Cột bên phải liệt kê <b>lỗi tìm thấy trong file Excel cũ</b> (công thức lệch so với cả cột, ô #REF!…). App không dùng các công thức đó. Khi xuất Excel, mỗi ô lệch được thay bằng công thức các ô cùng cột đang dùng; dòng tổng (Total) giữ nguyên.</p>
+        </section>
+
+        <section id="xuat-chot">
+          <h2>Xuất Excel</h2>
+          <h3>Xuất Excel</h3>
+          <p>Bấm <span class="ui">Xuất Excel</span> ở góc trên. File tải về là <b>chính file Capacity HQ của nhà máy</b>, đủ 20 sheet theo đúng thứ tự, kể cả các sheet ẩn: 표지, NB 제조 재봉 Lasting-may (A, C, E), DTB CBD, STF STANDARD, 제조준비 Stockfit, 기술동 OS PHY, Cycle OS-Phy, 기타인원 구분, HR_AnGiang, sáu sheet Capa-ASS/STT (C2B)… Mọi công thức, màu, ô gộp, ghi chú, liên kết ngoài và vùng in giữ nguyên. App chỉ thay phần dữ liệu đầu vào, đúng những chỗ IE vẫn dán tay mỗi tháng:</p>
+          <table class="plain"><thead><tr><th>Sheet</th><th>App thay bằng</th></tr></thead><tbody>
+            <tr><td>HR_AnGiang</td><td>Số người trực tiếp, gián tiếp theo Plant / Dept / Line của file HR mới (Bước 2). Các cột công thức (B đến J, X đến AH) được kéo cho đủ số dòng mới. Tên sheet đổi theo ngày của file HR, ví dụ <code>HR_AnGiang 25.11</code>; mọi công thức ở sheet khác trỏ tới sheet này cũng đổi theo.</td></tr>
+            <tr><td>Capa-ASS / Capa-STT (C2B)</td><td>Chép nguyên sheet cùng tên trong file kế hoạch mới (Bước 3): số, chữ và công thức.</td></tr>
+            <tr><td>표지</td><td>Các ô IE gõ tay (Cutting, Pre-stitching, HF… lấy từ file data, và số bạn sửa ở Danh mục). Tiêu đề tháng, ngày cập nhật capa, kế hoạch, HR.</td></tr>
+          </tbody></table>
+          <p>Các sheet còn lại không đổi. Khi mở file, Excel tự tính lại toàn bộ, giống như IE vừa dán dữ liệu mới. Lần đầu mở có thể mất vài giây, và Excel có thể hỏi cập nhật liên kết ngoài (REF, Plan) như file gốc.</p>
+          <div class="note"><b>Giữ nguyên công thức của file gốc</b>Ô nào trong file Capacity HQ gốc là công thức thì file xuất vẫn là đúng công thức đó, ở mọi sheet, kể cả khi xuất một tuần. App chỉ điền số vào những ô dữ liệu IE vẫn dán hoặc gõ tay: số người ở HR_AnGiang, kế hoạch và số người ở các sheet Capa-ASS/STT (C2B) (dựng lại từ file planning, công thức của từng dòng lấy theo dòng mẫu), target ép ở Cycle OS-Phy và các ô gõ tay trên 표지. Công thức có vẻ sai trong file gốc (#REF!, sai cột…) cũng được giữ; app chỉ liệt kê ở tab Kiểm tra để bạn sửa trong file gốc.</div>
+          <h3 id="theo-tuan">Xem và tải capacity của một tuần</h3>
+          <p>Trên tab Tổng quan, ở dòng <span class="ui">Tuần</span>, chọn <span class="ui">Cả tháng</span> hoặc <span class="ui">Tuần 1</span> … <span class="ui">Tuần 5</span>. Tuần tính từ thứ Hai đến Chủ nhật, cắt ở đầu và cuối tháng; nút ghi rõ ngày, ví dụ Tuần 2 là 07/12 đến 13/12.</p>
+          <ul>
+            <li><b>Cả tháng</b>: Ráp, May và Dán (Stockfit) của các xưởng tính như sheet Lasting-may: kế hoạch mỗi line là trung bình các ngày có kế hoạch, Lean là ngày cần nhiều người nhất. Các khu khác lấy ngày có kế hoạch cao nhất trong tháng; bảng “Ngày có kế hoạch cao nhất” cho biết ngày đó của từng khu.</li>
+            <li><b>Một tuần</b>: Ráp, May và Dán chỉ lấy các ngày của tuần: kế hoạch mỗi line là <b>trung bình các ngày có kế hoạch trong tuần</b> (cột AVG của sheet Capa C2B), Lean là ngày cần nhiều người nhất trong tuần, đúng như sheet Lasting-may tính ra. Các khu khác lấy ngày có kế hoạch cao nhất trong tuần.</li>
+          </ul>
+          <p>Đang chọn tuần nào thì <span class="ui">Xuất Excel</span> (và <span class="ui">Tải Excel lần này</span> khi xem lần đã lưu) ra file của tuần đó, tên có chữ tuần, ví dụ <code>Capacity HQ_tháng 12-2026_tuần 2_lần 4.xlsx</code>. Tiêu đề sheet 표지 ghi thêm tuần, ví dụ “2026년 12월 2주차 (07/12~13/12)”. File tuần chỉ có các ngày của tuần đó: sheet Capa C2B chỉ điền kế hoạch và số người của tuần đã chọn, các ngày khác để trống, nên sheet Lasting-may chỉ tính tuần đó. Trên 표지, ô có công thức vẫn giữ công thức và tự tính tuần đó từ các sheet; chỉ ô IE gõ tay mới được điền số của tuần. Số lưu trong Lịch sử luôn là số cả tháng.</p>
+          <div class="note"><b>Dữ liệu chưa đưa file mới thì giữ của file mẫu</b>Chưa đưa file HR mới thì sheet HR_AnGiang giữ như file Capacity HQ đã nhập. File kế hoạch chỉ có một xưởng thì sheet Capa của các xưởng khác giữ như cũ. Kế hoạch nhập bằng file mẫu đơn giản của app không có sheet Capa, nên các sheet Capa trong file xuất cũng giữ như cũ; app sẽ báo khi xuất.</div>
+          <div class="note"><b>Nếu app báo “Chưa có file mẫu trên máy này”</b>Máy này chưa từng nhập file Capacity HQ (ví dụ bạn mở dữ liệu từ file .json của người khác). Nhập file Capacity HQ một lần ở Bước 1 là xuất được đủ file. Khi chưa có mẫu, app vẫn xuất một bản đơn giản cùng số liệu.</div>
+          <p>Muốn đổi mẫu (thêm khu, đổi tiêu đề, sửa công thức…), sửa trong file Capacity HQ rồi nhập lại ở Bước 1.</p>
+          <p>Nếu dữ liệu đang làm có thay đổi chưa lưu, bấm Xuất Excel sẽ tự lưu thành một lần tính mới (ghi chú “Tự lưu khi xuất Excel”). Nhờ vậy file nào đã gửi đi cũng tìm lại được trong Lịch sử. Tên file có số lần, ví dụ <code>Capacity HQ_tháng 12-2026_lần 3.xlsx</code>.</p>
+        </section>
+
+        <section id="lich-su">
+          <h2>Lưu theo tháng, lịch sử</h2>
+          <p>Mỗi tháng có thể tính nhiều lần (kế hoạch thay đổi, HR mới, data cập nhật…), <b>không giới hạn số lần</b>. Lần nào đã lưu cũng là một lần chốt. App giữ mọi lần tính của mọi tháng; không lần nào ghi đè lần nào.</p>
+          <h3>Lưu một lần tính</h3>
+          <ol class="steps">
+            <li><b>Bấm <span class="ui">Lưu lần tính</span></b>Ở góc trên bên phải (trên điện thoại là nút tròn hình đĩa).</li>
+            <li><b>Chọn tháng, ghi chú nếu cần</b>Tháng tự điền theo kế hoạch. Ghi chú giúp nhận ra lần tính, ví dụ “HR 25/11, KH bản 2”. App báo trước sẽ lưu thành Lần mấy.</li>
+            <li><b>Bấm <span class="ui">Lưu</span></b>App lưu đầy đủ: danh mục, cách gán nhân sự, số người đã đếm, kế hoạch, số từ file data, thông số. Không lưu họ tên nhân viên.</li>
+          </ol>
+          <p>Dòng dưới tên app cho biết đang mở lần tính nào và có thay đổi chưa lưu không, ví dụ “tháng 12/2026, đang mở Lần 3, chưa lưu”.</p>
+          <h3>Tab Lịch sử</h3>
+          <ul>
+            <li><b>So sánh các tháng</b>: mỗi tháng một dòng, lấy <b>lần tính mới nhất</b> của tháng.</li>
+            <li><b>Từng tháng</b>: các lần tính, mới nhất ở trên (nhãn “mới nhất”), kèm giờ lưu, ghi chú, file HR đã dùng và mức thay đổi so với lần trước.</li>
+          </ul>
+          <table class="plain"><thead><tr><th>Nút</th><th>Làm gì</th></tr></thead><tbody>
+            <tr><td><span class="ui">Mở</span></td><td>Đưa lần tính đó thành dữ liệu đang làm để xem lại hoặc sửa tiếp. Nếu dữ liệu đang làm có thay đổi chưa lưu, app hỏi trước.</td></tr>
+            <tr><td><span class="ui">Excel</span></td><td>Xuất lại file Excel đúng như lúc lưu, không đụng tới dữ liệu đang làm.</td></tr>
+            <tr><td><span class="ui">Xoá</span></td><td>Xoá lần tính đó khỏi máy (hỏi lại trước, không hoàn tác được). Dữ liệu đang làm không bị ảnh hưởng.</td></tr>
+          </tbody></table>
+          <h3>Xem lại và tải về một lần tính trên tab Tổng quan</h3>
+          <p>Đầu tab <span class="ui">Tổng quan</span> có khung chọn <span class="ui">Năm</span>, <span class="ui">Tháng</span>, <span class="ui">Tuần</span> và <span class="ui">Lần tính</span>: chọn tháng, rồi chọn <b>Đang làm</b> hoặc bất kỳ lần tính nào đã lưu của tháng đó (mới nhất ở trên). Tổng quan hiện đúng số của lần đó, chỉ để xem, không đụng tới dữ liệu đang làm. Mỗi thẻ số ghi mức tăng giảm so với lần trước trong tháng (lần đầu của tháng thì so với tháng trước).</p>
+          <ul>
+            <li><span class="ui">Tải Excel lần này</span>: tải file Excel của đúng lần đó, theo mẫu nhà máy.</li>
+            <li><span class="ui">Mở để sửa</span>: đưa lần đó thành dữ liệu đang làm (app hỏi trước nếu có thay đổi chưa lưu).</li>
+            <li><span class="ui">Về đang làm</span>: quay về số đang làm.</li>
+          </ul>
+          <h3>Lưu số của các tháng cũ</h3>
+          <p>Muốn đưa các tháng trước vào lịch sử: nhập file Capacity HQ của tháng đó ở Bước 1, rồi bấm <span class="ui">Lưu lần tính</span> và chọn đúng tháng. Làm lần lượt từng tháng. Cuối cùng nhập lại file Capacity HQ mới nhất để làm tiếp tháng hiện tại.</p>
+          <p>Các tháng đã chốt ở bản app trước được giữ lại dưới dạng Lần 1 với ghi chú “chỉ có số tổng”: xem và so sánh được, nhưng không mở lại hay xuất lại được.</p>
+        </section>
+
+        <section id="nhieu-may">
+          <h2>Dùng trên nhiều máy</h2>
+          <p>Ai mở app cũng dùng được mọi chức năng. Dữ liệu (danh mục, cách gán, số đã đếm, các lần tính) lưu trong trình duyệt của từng máy, nên mỗi máy có bản riêng.</p>
+          <ol class="steps">
+            <li><b>Người làm xong</b>Vào <span class="ui">Nhập dữ liệu</span> → <span class="ui">Lưu dữ liệu ra file</span>. File <code>.json</code> gồm dữ liệu đang làm và mọi lần tính, không có họ tên nhân viên.</li>
+            <li><b>Người nhận</b>Mở app trên máy mình → <span class="ui">Nhập dữ liệu</span> → <span class="ui">Mở dữ liệu đã lưu</span> → chọn file đó. Lần tính nào máy này chưa có sẽ được thêm vào Lịch sử; lần đã có thì giữ nguyên, không bị trùng.</li>
+          </ol>
+          <div class="note"><b>Nên lưu ra file mỗi tháng</b>Xoá lịch sử trình duyệt hoặc đổi máy sẽ mất dữ liệu trên máy đó. Giữ file .json mỗi tháng trong thư mục chung của phòng IE là đủ an toàn.</div>
+          <p><span class="ui">Xoá dữ liệu trên máy này</span> chỉ xoá trên trình duyệt đang dùng và luôn hỏi lại trước.</p>
+        </section>
+
+        <section id="cong-thuc">
+          <h2>Công thức app dùng</h2>
+          <p>Giống công thức trong file Capacity HQ, viết lại cho dễ đọc.</p>
+          <h3>Ráp và may (C2B)</h3>
+          <table class="plain formula"><tbody>
+            <tr><td>Takt (giây)</td><td>28.800 × 0,95 ÷ kế hoạch 8 giờ</td></tr>
+            <tr><td>Kế hoạch 8 giờ của line</td><td>Trung bình các ngày có kế hoạch trong tháng (bỏ ngày bằng 0); tăng ca tính tương tự</td></tr>
+            <tr><td>Kế hoạch một ngày</td><td>Kế hoạch 8 giờ + kế hoạch tăng ca</td></tr>
+            <tr><td>Running capa</td><td>Design + Design ÷ 8 × 1 giờ khi line có tăng ca; không tăng ca thì bằng Design</td></tr>
+            <tr><td>Lean trực tiếp / gián tiếp</td><td>Số người lớn nhất trong các ngày của tháng (ngày chạy nhiều model thì lấy model nhiều người nhất), làm tròn 1 số lẻ</td></tr>
+            <tr><td>Model hiện trên line</td><td>Model cần nhiều người nhất</td></tr>
+          </tbody></table>
+          <h3>Stockfit</h3>
+          <p>Line Stockfit chính lấy model, Design, Running, kế hoạch theo line ráp cùng số; Lean lấy theo STF STANDARD của model. Model chưa có trong STF STANDARD thì tạm lấy DTB CBD (báo ở tab Kiểm tra).</p>
+          <h3>Outsole / Phylon</h3>
+          <table class="plain formula"><tbody>
+            <tr><td>Số vòng ép / ca</td><td>27.000 ÷ (thời gian ép + thao tác); running nhân thêm 0,87</td></tr>
+            <tr><td>Capa</td><td>Số vòng × số khuôn × số lớp × đôi/khuôn, nhân 3 ca</td></tr>
+            <tr><td>Khuôn cần</td><td>Làm tròn lên (target ÷ (sản lượng một khuôn running × 3 ca))</td></tr>
+            <tr><td>Người ép</td><td>Khuôn cần ÷ số khuôn một người đứng, nhân 3 ca</td></tr>
+            <tr><td>Cắt tỉa, hot trim, cắt</td><td>Làm tròn lên (target ÷ sản lượng một người)</td></tr>
+            <tr><td>Phylon</td><td>Như outsole, nhưng chu kỳ = ép + làm nguội + thao tác, running nhân 0,95; người tỉa = làm tròn lên (khuôn cần một ca ÷ số khuôn một máy)</td></tr>
+          </tbody></table>
+          <h3>Chỉ số chung</h3>
+          <table class="plain formula"><tbody>
+            <tr><td>Kế hoạch / Capa</td><td>Kế hoạch một ngày ÷ running capa</td></tr>
+            <tr><td>Dư / thiếu</td><td>Số người hiện tại − Lean</td></tr>
+            <tr><td>PPH</td><td>Kế hoạch ÷ số người ÷ 8 giờ (outsole: 7,5 giờ)</td></tr>
+            <tr><td>Sản lượng / người</td><td>Kế hoạch ÷ số người</td></tr>
+            <tr><td>Kế hoạch của công đoạn</td><td>Kế hoạch của khu chính (khu đầu tiên) trong công đoạn, không cộng dồn</td></tr>
+          </tbody></table>
+        </section>
+
+        <section id="hoi-dap">
+          <h2>Hỏi đáp và sự cố</h2>
+          <dl>
+            <dt>Số trên app khác file Excel cũ?</dt>
+            <dd>Xem tab Kiểm tra, cột “Lỗi tìm thấy trong file Excel cũ”. Các điểm đã biết: Lasting-may xưởng A ô AA8 trừ nhầm cột; Stockfit cột AB (dư/thiếu trực tiếp) dòng 7 đến 26 lấy cột AL thay vì Y (người hiện tại); dòng Relief của Stitching tính tăng ca /8×2,5; Cycle OS-Phy ô AL7 chia cho số người ép thay vì target; dòng tổng “E MID WASH + UV” gõ tay 5.250. Hệ số running outsole: file dùng 87%, slide ghi 90%, app theo file, đổi được ở Danh mục → Thông số.</dd>
+            <dt>App báo “Không thấy kế hoạch”.</dt>
+            <dd>File phải có sheet tên dạng “Capa-ASS (C2B)_PLANT A” với hàng tiêu đề có chữ PLAN.</dd>
+            <dt>Nhập file HR xong, nhiều nhóm “chưa gán”.</dt>
+            <dd>Thường do HR đổi tên Dept hoặc Line. Gán lại một lần ở tab Gán nhân sự; tháng sau app nhớ.</dd>
+            <dt>Có model mới chưa có tiêu chuẩn.</dt>
+            <dd>Thêm số người vào Danh mục → Tiêu chuẩn (DTB CBD hoặc STF STANDARD). Nếu kế hoạch đã ghi số người theo ngày (khối DIRECT / INDIRECT trong sheet Capa), app ưu tiên số đó.</dd>
+            <dt>Danh mục đổi nhiều (thêm khu, thêm xưởng).</dt>
+            <dd>Sửa file Capacity HQ cho đúng danh mục mới rồi nhập lại ở Bước 1. Lưu ý: nhập lại sẽ thay danh mục và cách gán đã sửa trên app, hãy <span class="ui">Lưu dữ liệu ra file</span> trước.</dd>
+            <dt>App báo không lưu được (bộ nhớ đầy).</dt>
+            <dd>Dùng <span class="ui">Lưu dữ liệu ra file</span> để giữ bản hiện tại, sau đó xoá bớt dữ liệu trình duyệt của các trang khác.</dd>
+            <dt>Trang trắng hoặc nút không phản hồi.</dt>
+            <dd>Tải lại trang (Ctrl+R hoặc Cmd+R). Dữ liệu vẫn còn vì lưu trong trình duyệt. Nếu vẫn lỗi, gửi ảnh chụp màn hình cho nhóm Lean.</dd>
+          </dl>
+          <p class="no-print" style="margin-top:24px"><a class="btn primary" href="./#import">Mở app, bắt đầu nhập dữ liệu</a></p>
+        </section>
+      </article>
+    </div>
+  </main>
+  <script type="module">
+    import { translateBlocks, startTranslating, langSwitch } from './js/i18n.js';
+    import GUIDE from './js/i18n-guide.js';
+    translateBlocks(GUIDE);
+    startTranslating();
+    document.getElementById('langSw').innerHTML = langSwitch();
+  </script>
+</body>
+</html>
