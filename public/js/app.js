@@ -843,8 +843,8 @@ function renderChrome() {
     document.documentElement.dataset.view = 'create';
     $('#nav').innerHTML = $('#tabbar').innerHTML = navItem(['create', 'Tạo Capacity', 'upload']);
     $('#vtitle').textContent = 'Tạo Capacity';
-    $('#sub').textContent = monthly.plan?.month || '';
-    document.title = 'Tạo Capacity | Capacity HQ';
+    $('#sub').textContent = monthly.plan?.month || 'Vietnam Samho';
+    document.title = 'Capacity Analysis: Vietnam Samho';
     applyTheme();
     return;
   }
@@ -861,7 +861,7 @@ function renderChrome() {
   const m = monthOf();
   const cur = S.current;
   const where = cur ? ` · Lần ${cur.n}${cur.month !== m ? ` (${cur.month})` : ''}` : '';
-  $('#sub').textContent = `${m ? `Tháng ${m}${periodOf(m)?.day ? ` · ${dm(periodOf(m).day)}` : ui.week && weekOf(m) ? ` · ${weekLabel(weekOf(m))}` : ''}` : 'An Giang Samho'}${S.master ? `${where}${S.dirty || !cur ? ' · chưa lưu' : ''}` : ''}`;
+  $('#sub').textContent = `${m ? `Tháng ${m}${periodOf(m)?.day ? ` · ${dm(periodOf(m).day)}` : ui.week && weekOf(m) ? ` · ${weekLabel(weekOf(m))}` : ''}` : 'Vietnam Samho'}${S.master ? `${where}${S.dirty || !cur ? ' · chưa lưu' : ''}` : ''}`;
   $('#topActions').innerHTML = S.master ? `<button class="ic-btn bordered" id="btnSave" title="Lưu lần tính" aria-label="Lưu lần tính">${icon('save')}</button><button class="btn primary" id="btnExport" title="Xuất Excel" aria-label="Xuất Excel">${icon('download')}<span class="lbl">Xuất Excel</span></button>` : '';
   $('#btnExport')?.addEventListener('click', exportExcel);
   $('#btnSave')?.addEventListener('click', askSaveVersion);
