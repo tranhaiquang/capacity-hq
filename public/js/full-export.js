@@ -47,6 +47,100 @@ function setCell(rowXml, col, cellXml) {
 }
 const numCell = (ref, s, v) => `<c r="${ref}"${s ? ` s="${s}"` : ''}><v>${v}</v></c>`;
 const strCell = (ref, s, v) => `<c r="${ref}"${s ? ` s="${s}"` : ''} t="inlineStr"><is><t xml:space="preserve">${escXml(v)}</t></is></c>`;
+
+// Compact NB workbook: edit only typed inputs; Excel recalculates the existing formulas.
+export async function buildMonthlyWorkbook(JSZip, bytes, { baseline, hr, plan, lines, day, regular }) {
+  if (!hr.groups?.length || hr.groups.reduce((n, g) => n + g.direct + g.indirect, 0) !== hr.direct + hr.indirect)
+    throw Error('HR: Deptnm / Teamnm / Worknm');
+  const zip = await JSZip.loadAsync(bytes);
+  const path = n => `xl/worksheets/sheet${n}.xml`;
+  const read = async n => splitSheet(await zip.file(path(n)).async('string'));
+  const [cover, nb, stock, pivot] = await Promise.all([read(1), read(2), read(3), read(8)]);
+  function put(sheet, row, values) {
+    let xml = sheet.rows.get(row);
+    if (!xml) throw Error(`Excel: ${row}`);
+    const cells = cellsOf(xml);
+    for (const [col, value] of Object.entries(values)) {
+      const cell = cells.find(c => c.col === col);
+      if (cell && /<f\b/.test(cell.inner)) continue;
+      const style = attr(cell?.attrs || '', 's'), ref = col + row;
+      const replacement = value == null ? `<c r="${ref}"${style ? ` s="${style}"` : ''}/>` :
+        typeof value === 'number' ? numCell(ref, style, value) : strCell(ref, style, value);
+      xml = cell ? xml.replace(cell.xml, () => replacement) : setCell(xml, col, replacement);
+    }
+    sheet.rows.set(row, xml);
+  }
+  const [year, month] = plan.month.split('-');
+  put(cover, 2, { E: `${year}년 ${month}월 가동라인 디자인 케파 대비 생산계획 [DRAFT]` });
+  const byKey = new Map(lines.map(l => [`${l.proc}:${l.id}`, l]));
+  for (const key of byKey.keys()) if (!baseline.lines[key]?.row) throw Error(`Excel: ${key}`);
+  for (const [key, { row }] of Object.entries(baseline.lines)) {
+    const line = byKey.get(key);
+    const p8 = line?.days[regular] || 0, total = line?.days[day] || 0;
+    if (total < p8) throw Error(`${key}: ${day} < ${regular}`);
+    const ot = total - p8;
+    const model = !line?.qty ? 'No Plan' : line.model;
+    const d = line?.direct, i = line?.indirect;
+    put(nb, row, key.startsWith('ASS:') ?
+      { B: model, J: p8 || null, K: ot || null, P: d, Q: i, S: ot ? d : null, T: ot ? i : null } :
+      { AH: model, AP: p8 || null, AQ: ot || null, AV: d, AW: i, AY: ot ? d : null, AZ: ot ? i : null });
+  }
+  // Column R contains manual classifications tied to the original group, not to sorted HR rows.
+  const strings = sharedStrings(await zip.file('xl/sharedStrings.xml')?.async('string'));
+  const pending = new Map(hr.groups.map(g => [JSON.stringify([g.dept,g.team,g.work]), g]));
+  const original = new Map(), available = [];
+  let dept = '', team = '';
+  for (const [r, xml] of pivot.rows) {
+    if (r < 3) continue;
+    const cells = cellsOf(xml);
+    const get = col => {
+      const c = cells.find(cell => cell.col === col);
+      const v = /<v>(.*?)<\/v>/.exec(c?.inner)?.[1];
+      return c && attr(c.attrs, 't') === 's' ? strings[v] : unXml(/<t[^>]*>(.*?)<\/t>/.exec(c?.inner)?.[1] || v || '');
+    };
+    if (get('J')) { dept = get('J'); team = ''; }
+    team = get('K') || team;
+    const work = get('L');
+    if (!work) {
+      if (cells.some(c => c.col === 'H' && c.inner.includes('<f'))) available.push(r);
+      continue;
+    }
+    const key = JSON.stringify([dept,team,work]);
+    original.set(r, pending.get(key));
+    pending.delete(key);
+  }
+  if (pending.size > available.length) throw Error('HR: Worknm');
+  for (const g of pending.values()) {
+    const r = available.shift();
+    put(pivot, r, { J:g.dept, K:g.team, L:g.work, R:'Other' });
+    original.set(r, g);
+  }
+  for (const [r, g] of original) {
+    put(pivot, r, { M:g?.direct, N:g?.indirect, O:g ? g.direct + g.indirect : null, P:g?.maternity });
+  }
+  const date = /(?:^|\D)(\d{1,2})[.-](\d{1,2})(?:\D|$)/.exec(hr.file);
+  const hrName = date ? `HR_Cuong (${date[1].padStart(2,'0')}-${date[2].padStart(2,'0')})` : 'HR_Cuong';
+  // Older Excel releases silently return blanks for the template's TEXTBEFORE/XLOOKUP.
+  for (const [r, xml] of stock.rows) {
+    if (r < 54 || r > 70 || r === 66) continue;
+    const n = `VALUE(LEFT(F${r},FIND("반",F${r})-1))`;
+    const key = r < 66 ? `"P50"&IF(${n}<=6,ROUNDUP(${n}/2,0),4)&" # UV "&${n}` : `"P50"&${n}&" # OS PRIMER "&${n}`;
+    stock.rows.set(r, xml.replace(CELL_RE, (full, col, row, attrs, inner) => {
+      if (!['Y','Z'].includes(col) || !inner?.includes('TEXTBEFORE')) return full;
+      const lookup = `VLOOKUP(${key},'${hrName}'!$L$3:$N$697,${col === 'Y' ? 2 : 3},FALSE)`;
+      return fCell(col + row, attr(attrs,'s'), escXml(`IFERROR(IF(${lookup}=0,"",${lookup}),"")`));
+    }));
+  }
+  const rename = xml => xml.replace(/HR_Cuong \(\d{1,2}-\d{1,2}\)/g, hrName);
+  for (let n = 1; n <= 10; n++) {
+    const modified = { 1: cover, 2: nb, 3: stock, 8: pivot }[n];
+    const xml = modified ? joinSheet(modified) : await zip.file(path(n)).async('string');
+    zip.file(path(n), rename(xml));
+  }
+  const workbook = await zip.file('xl/workbook.xml').async('string');
+  zip.file('xl/workbook.xml', rename(workbook).replace(/<calcPr\b[^>]*\/>/, '<calcPr calcMode="auto" fullCalcOnLoad="1"/>'));
+  return zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' });
+}
 /** Formula cell; with a known result it is stored too, so readers that do not calculate still see the number. */
 const fCell = (ref, s, f, v) => {
   const st = s ? ` s="${s}"` : '';

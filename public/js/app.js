@@ -4,7 +4,7 @@ import { buildMaster, learnHrMap, autoMapHr, otherRows, tagOthers, OTHERS_V } fr
 import { LOCALE, startTranslating, langSwitch } from './i18n.js';
 import { compute, monthWeeks, xuongOf, modelAs } from './engine.js';
 import { downloadWorkbook, planTemplate } from './exporter.js';
-import { buildFullWorkbook, columnOutliers } from './full-export.js';
+import { buildFullWorkbook, buildMonthlyWorkbook, columnOutliers } from './full-export.js';
 import * as store from './store.js';
 import { parseSideData, matchSideData, applySideData, share } from './sidedata.js';
 import { parseProcessFile, applyProcess } from './process.js';
@@ -157,7 +157,10 @@ async function importCapacity(file) {
     const baseline = monthlyBaseline(wb);
     if (baseline) {
       const next = { ...monthly, baseline: { ...baseline, file: file.name } };
-      try { localStorage.setItem(monthlyKey, JSON.stringify(next)); }
+      try {
+        if (baseline.factory) next.baseline.templateKey = await store.putTemplate(file.name, bytes);
+        localStorage.setItem(monthlyKey, JSON.stringify(next));
+      }
       catch (e) { toast(e.message); return; }
       monthly = next;
       monthlyError = '';
@@ -1549,9 +1552,29 @@ async function importMonthly(kind, file) {
 }
 
 const monthlyHeaders = ['Công đoạn','Line','Plan tháng','Capa tháng','Ngày cao nhất','Lean','HR line','Dư / thiếu'];
-function exportMonthly() {
+async function exportMonthly(factory = false) {
   const { hr, plan } = monthly;
   const lines = monthlyCapacity(plan, hr);
+  const original = monthly.baseline?.file;
+  const filename = original && /^\d{1,2}(?=월)/.test(original)
+    ? original.replace(/^\d{1,2}(?=월)/, String(Number(plan.month.slice(5))))
+    : `Capacity-${plan.month}-DRAFT.xlsx`;
+  if (factory) {
+    const day = $('#planDay').value, regular = $('#regularDay').value;
+    if (!day || !regular) { toast('Chọn ngày Plan và ngày 8H.'); return; }
+    busy(true);
+    try {
+      if (!window.JSZip) await loadScript('vendor/jszip.min.js');
+      const template = await store.getFile(monthly.baseline.templateKey);
+      if (!template) throw Error('Nhập lại file Capacity HQ');
+      const buffer = await buildMonthlyWorkbook(window.JSZip, template.bytes, { ...monthly, lines, day, regular });
+      const url = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      Object.assign(document.createElement('a'), { href: url, download: filename }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (e) { toast(e.message); }
+    finally { busy(false); }
+    return;
+  }
   const x = XLSXlib(), wb = x.utils.book_new();
   const add = (name, rows) => x.utils.book_append_sheet(wb, x.utils.aoa_to_sheet(rows), name);
   add('Capacity', [monthlyHeaders, ...monthlySummary(lines), [],
@@ -1561,13 +1584,9 @@ function exportMonthly() {
     ...lines.map(l => [l.proc,l.id,l.model || 'No Plan',l.workingDays,l.target,l.capacity,l.qty,l.direct,l.indirect,l.lean,l.actual,l.gap,l.review ? 'Kiểm tra' : ''])]);
   add('CTB', [['Khâu','Line','Model','Dòng CTB','Direct','Indirect','Total','Mã khác nhóm'],
     ...lines.flatMap(l => l.candidates.map(c => [l.proc,l.id,c.model,c.row,c.direct,c.indirect,c.lean,l.mismatch.join('; ')]))]);
-  if (monthly.baseline) add('Baseline', [['Tháng','Line','Design','Running'],
-    ...Object.entries(monthly.baseline.lines).map(([key, v]) => [monthly.baseline.month,key,v.design,v.running])]);
-  const original = monthly.baseline?.file;
-  const filename = original && /^\d{1,2}(?=월)/.test(original)
-    ? original.replace(/^\d{1,2}(?=월)/, String(Number(plan.month.slice(5))))
-    : `Capacity-${plan.month}-DRAFT.xlsx`;
-  x.writeFile(wb, filename);
+  add('Baseline', [['Tháng','Line','Design','Running'],
+    ...Object.entries(monthly.baseline?.lines || {}).map(([key, v]) => [monthly.baseline.month,key,v.design,v.running])]);
+  x.writeFile(wb, monthly.baseline?.factory ? `Capacity-${plan.month}-summary.xlsx` : filename);
 }
 
 function monthlyView() {
@@ -1588,7 +1607,8 @@ function monthlyView() {
     ${monthlyError ? `<p class="panel-body" role="alert"><strong>Không thể nhập file. Dữ liệu trước đó được giữ nguyên.</strong> ${esc(monthlyError)}</p>` : ''}
     </div>`;
   const legacy = CREATE_ONLY || !S.master ? `<button class="btn" data-act="pick-capa">${icon('upload')}Nhập file Capacity HQ tháng trước</button>` : '';
-  if (!hr || !plan) return bar + legacy;
+  const inputs = bar + legacy;
+  if (!hr || !plan) return inputs;
   const lines = monthlyCapacity(plan, hr);
   const table = (headers, rows) => `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const summary = monthlySummary(lines).map(row => row.map((v, i) => !i ? v : v == null ? '–' : fmt(v, 1)));
@@ -1605,14 +1625,19 @@ function monthlyView() {
     return [l.proc, esc(l.id), model, fmt(l.qty), fmt(l.capacity), l.workingDays, fmt(l.target), fmt(l.peak), fmt(l.direct, 1), fmt(l.indirect, 1), fmt(l.lean, 1), fmt(l.actual), fmt(l.gap, 1), notes.join('<br>'),
       ...(baseline ? [fmt(prior?.design), fmt(prior?.running)] : [])];
   });
-  return bar + `<div class="panel table-panel"><div class="panel-hd"><h2>${esc(plan.month)} · ASS / STT</h2><span>HR: ${fmt(hr.direct + hr.indirect)} · DRAFT</span></div>
+  const dates = [...new Set(lines.flatMap(l => Object.keys(l.days)))].sort().map(d => `<option>${esc(d)}</option>`).join('');
+  const factory = baseline?.templateKey ? `<p class="small">Mẫu 10 sheet giữ Design, Running và các khu vực ngoài ASS/STT từ file gốc. OT = Plan trừ 8H.</p>
+    ${hr.groups ? `<div class="row"><label>Plan <select id="planDay"><option value="">...</option>${dates}</select></label>
+      <label>8H <select id="regularDay"><option value="">...</option>${dates}</select></label>
+      <button class="btn primary" data-act="monthly-factory">${icon('download')}Xuất mẫu 10 sheet</button></div>` : '<p>Nhập lại file HR để cập nhật bảng nhân sự.</p>'}` : '';
+  return inputs + `<div class="panel table-panel"><div class="panel-hd"><h2>${esc(plan.month)} · ASS / STT</h2><span>HR: ${fmt(hr.direct + hr.indirect)} · DRAFT</span></div>
     ${table(monthlyHeaders, summary)}
     <div class="panel-body"><p class="small">Capa tháng ước tính theo target CTB và số ngày chạy từng chuyền. Plan gồm cả OT. Dư/thiếu = HR chuyền đang chạy trừ Lean.</p>
-    <button class="btn primary" data-act="monthly-export">${icon('download')}Xuất Excel</button></div></div>
+    ${factory}<button class="btn ${factory ? '' : 'primary'}" data-act="monthly-export">${icon('download')}Xuất tóm tắt 4 sheet</button></div></div>
     <div class="panel table-panel"><div class="panel-hd"><h2>Chi tiết chuyền</h2>
     ${(!CREATE_ONLY && S.master) || !review.length ? '' : `<button class="btn" ${CREATE_ONLY ? 'data-act="review-lines"' : `data-go="${checking ? 'detail' : 'checks'}"`}>${checking ? 'Tất cả' : 'Kiểm tra'} (${checking ? lines.length : review.length})</button>`}</div>
     ${table(['Công đoạn','Line','Model','Plan tháng','Capa tháng','Ngày chạy','CTB / ngày','Ngày cao nhất','Lean TT','Lean GT','Lean','HR','Dư / thiếu','Kiểm tra',
-      ...(baseline ? [`Design ${esc(baseline.month)}`, `Running ${esc(baseline.month)}`] : [])], detail)}</div>` + legacy;
+      ...(baseline ? [`Design ${esc(baseline.month)}`, `Running ${esc(baseline.month)}`] : [])], detail)}</div>`;
 }
 
 function viewImport() {
@@ -2050,6 +2075,7 @@ function bind(root) {
 }
 
 async function act(a, b) {
+  if (a === 'monthly-factory') return exportMonthly(true);
   if (a === 'review-lines') {
     ui.reviewOnly = !ui.reviewOnly;
     render();

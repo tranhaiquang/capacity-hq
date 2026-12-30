@@ -2,10 +2,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import XLSX from 'xlsx';
 import { useXLSX } from '../public/js/xl.js';
-import { monthlyHR, monthlyPlan, monthlyCapacity, monthlySummary } from '../public/js/monthly.js';
+import { monthlyHR, monthlyPlan, monthlyCapacity, monthlySummary, monthlyBaseline } from '../public/js/monthly.js';
 
 useXLSX(XLSX);
 const sheet = XLSX.utils.aoa_to_sheet;
+const baseline = sheet([['Tháng','Line','Design','Running'],['2026-12','ASS:P101',1008,1128]]);
+assert.deepEqual(monthlyBaseline({ Sheets: { Capacity:{}, 'ASS-STT':{}, CTB:{}, Baseline:baseline } }),
+  { month:'2026-12', lines:{'ASS:P101':{ design:1008, running:1128 }} });
+const grouped = sheet([['Deptnm','Teamnm','Worknm','TYPE','Full Name'],
+  ['P1','P101','P101 # LASTING 1','Direct','private'], ['P1','P101','P101 # LASTING 1','Maternity','private']]);
+assert.deepEqual(monthlyHR({ SheetNames:['raw'], Sheets:{raw:grouped} }).groups,
+  [{dept:'P1',team:'P101',work:'P101 # LASTING 1',direct:1,indirect:0,maternity:1}]);
 const raw = sheet([['Worknm','TYPE','Full Name'], ['P211 # LASTING 11','Direct','private'],
   ['P211 # LASTING 11','Maternity','private'], ['P211 # STITCHING 11','Indirect','private']]);
 const hr = monthlyHR({ SheetNames: ['raw'], Sheets: { raw } });
