@@ -843,7 +843,7 @@ function renderChrome() {
     document.documentElement.dataset.view = 'create';
     $('#nav').innerHTML = $('#tabbar').innerHTML = navItem(['create', 'Tạo Capacity', 'upload']);
     $('#vtitle').textContent = 'Tạo Capacity';
-    $('#sub').textContent = monthly.plan?.month || 'An Giang Samho';
+    $('#sub').textContent = monthly.plan?.month || '';
     document.title = 'Tạo Capacity | Capacity HQ';
     applyTheme();
     return;
