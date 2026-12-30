@@ -31,7 +31,7 @@ function bundle(names, extra = '') {
 }
 
 // ---- app
-let app = bundle(['xl', 'i18n-dict', 'i18n', 'importers', 'model', 'engine', 'exporter', 'full-export', 'store', 'sidedata', 'process', 'pa', 'planning', 'app']);
+let app = bundle(['xl', 'i18n-dict', 'i18n', 'importers', 'model', 'engine', 'exporter', 'full-export', 'store', 'sidedata', 'process', 'pa', 'planning', 'default-ctb', 'monthly', 'app']);
 const regName = "const regName = (r) => ({ AG: 'Vùng 1', CC: 'Vùng 2' })[r] || r;\n";
 app = regName + app;
 app = sub(app, APP)

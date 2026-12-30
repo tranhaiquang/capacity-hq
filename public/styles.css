@@ -111,7 +111,8 @@
   scrollbar-width: none;
 }
 .topnav::-webkit-scrollbar { display: none; }
-.topnav a {
+.topnav :is(a, button) {
+  background: transparent;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -128,20 +129,20 @@
   flex-shrink: 0;
   transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
 }
-.topnav a svg { width: 18px; height: 18px; opacity: 0.85; }
+.topnav :is(a, button) svg { width: 18px; height: 18px; opacity: 0.85; }
 @media (hover: hover) {
-  .topnav a:not([aria-current="page"]):hover {
+  .topnav :is(a, button):not([aria-current="page"]):hover {
     background: var(--color-surface-2);
     color: var(--color-ink);
     text-decoration: none;
   }
 }
-.topnav a[aria-current="page"] {
+.topnav :is(a, button)[aria-current="page"] {
   background: var(--color-accent-soft);
   border-color: var(--color-accent-edge);
   color: var(--color-accent);
 }
-.topnav a[aria-current="page"] svg { opacity: 1; }
+.topnav :is(a, button)[aria-current="page"] svg { opacity: 1; }
 
 .mh-tools {
   display: flex;
@@ -1484,8 +1485,8 @@ dialog .row { justify-content: flex-end; margin-top: var(--space-sm); }
   .brand small { display: none; }
 }
 @media (max-width: 1360px) {
-  .topnav a { height: 42px; padding: 0 9px; gap: 5px; font-size: var(--text-sm); }
-  .topnav a svg { width: 16px; height: 16px; }
+  .topnav :is(a, button) { height: 42px; padding: 0 9px; gap: 5px; font-size: var(--text-sm); }
+  .topnav :is(a, button) svg { width: 16px; height: 16px; }
   .mh-tools { gap: var(--space-2xs); }
   #btnExport .lbl { display: none; }
   #btnExport { width: 36px; padding: 0; }
@@ -1500,8 +1501,8 @@ dialog .row { justify-content: flex-end; margin-top: var(--space-sm); }
   .pipe-files { grid-column: 2 / -1; order: 3; }
 }
 @media (max-width: 1024px) {
-  .topnav a { padding: 0 var(--space-2xs); font-size: var(--text-xs); }
-  .topnav a svg { width: 14px; height: 14px; }
+  .topnav :is(a, button) { padding: 0 var(--space-2xs); font-size: var(--text-xs); }
+  .topnav :is(a, button) svg { width: 14px; height: 14px; }
   #btnExport .lbl { display: none; }
   #btnExport { width: 36px; padding: 0; }
 }

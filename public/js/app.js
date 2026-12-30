@@ -10,6 +10,8 @@ import { parseSideData, matchSideData, applySideData, share } from './sidedata.j
 import { parseProcessFile, applyProcess } from './process.js';
 import { parsePA, dedupePA, applyPA } from './pa.js';
 import { parseNbPlan, parsePlanD, applyPlanD, matchDepts, deptName } from './planning.js';
+import { monthlyHR, monthlyPlan, monthlyCapacity, monthlySummary, monthlyBaseline } from './monthly.js';
+import { period as ctbPeriod } from './default-ctb.js';
 
 useXLSX(window.XLSX);
 
@@ -144,12 +146,25 @@ async function importCapacity(file) {
   try {
     bytes = await file.arrayBuffer();
     wb = XLSXlib().read(bytes, { cellDates: false, cellFormula: true });
-    cap = parseCapacityFile(wb);
-    master = buildMaster(cap);
+    if (!CREATE_ONLY) {
+      cap = parseCapacityFile(wb);
+      master = buildMaster(cap);
+    }
   } catch (e) { console.error(e); busy(false); toast(e.message || 'Không đọc được file Capacity HQ.'); return; }
   busy(false);
   // a file with no area list (e.g. an early short export of the app) must not replace the current data
-  if (!master.areas.length) {
+  if (!master?.areas.length) {
+    const baseline = monthlyBaseline(wb);
+    if (baseline) {
+      const next = { ...monthly, baseline: { ...baseline, file: file.name } };
+      try { localStorage.setItem(monthlyKey, JSON.stringify(next)); }
+      catch (e) { toast(e.message); return; }
+      monthly = next;
+      monthlyError = '';
+      go('import');
+      return;
+    }
+    if (CREATE_ONLY) { toast('Capacity HQ: 표지 / NB 제조 재봉 Lasting-may'); return; }
     toast(`File "${file.name}" không có danh sách khu trên sheet 표지 (${wb.SheetNames.length} sheet). Hãy chọn file Capacity HQ đầy đủ của nhà máy, hoặc file Excel app xuất ra bản đầy đủ.`);
     return;
   }
@@ -781,8 +796,16 @@ const TABS = [
   ['checks', 'Kiểm tra', 'shield', 'Kiểm tra'],
   ['history', 'Lịch sử', 'clock', 'Lịch sử'],
 ];
+const CREATE_ONLY = true; // Temporary single-screen workflow. Keep saved runs intact.
+const TOP = ['import', 'overview', 'detail'];
 const BAR = ['overview', 'detail', 'import', 'history'];   // phones: these four + "Thêm"
-function go(tab) { ui.tab = tab; history.replaceState(null, '', `#${tab}`); render(); $('#main').focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }
+function go(tab) {
+  ui.tab = CREATE_ONLY ? 'create' : tab;
+  history.replaceState(null, '', `#${ui.tab}`);
+  render();
+  $('#main').focus({ preventScroll: true });
+  window.scrollTo({ top: 0 });
+}
 
 /* light / dark, same switch and rule as WeWork */
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
@@ -816,10 +839,20 @@ function navItem([id, label, ic], { badge = 0 } = {}) {
   return `<a href="#${id}" data-tab="${id}" data-nav="${id}" ${ui.tab === id ? 'aria-current="page"' : ''}>${icon(ic)}<span>${label}</span>${badge ? `<span class="badge" aria-label="${badge} nhóm chưa gán">${badge}</span>` : ''}</a>`;
 }
 function renderChrome() {
+  if (CREATE_ONLY) {
+    document.documentElement.dataset.view = 'create';
+    $('#nav').innerHTML = $('#tabbar').innerHTML = navItem(['create', 'Tạo Capacity', 'upload']);
+    $('#vtitle').textContent = 'Tạo Capacity';
+    $('#sub').textContent = monthly.plan?.month || 'An Giang Samho';
+    document.title = 'Tạo Capacity | Capacity HQ';
+    applyTheme();
+    return;
+  }
   const un = OUT?.checks.unassigned.length || 0;
   const tab = TABS.find(([id]) => id === ui.tab) || TABS[0];
   document.documentElement.dataset.view = tab[0];
-  $('#nav').innerHTML = TABS.map((t) => navItem([t[0], t[3], t[2]], { badge: t[0] === 'hr' ? un : 0 })).join('');
+  $('#nav').innerHTML = TOP.map(id => navItem(TABS.find(t => t[0] === id))).join('')
+    + `<button type="button" data-nav="more" data-act="more" aria-haspopup="dialog" aria-controls="dlg" ${TOP.includes(ui.tab) ? '' : 'aria-current="page"'}>${icon('more')}<span>Thêm</span>${un ? `<span class="badge" aria-label="${un} nhóm chưa gán">${un}</span>` : ''}</button>`;
   const inMore = !BAR.includes(ui.tab);
   $('#tabbar').innerHTML = BAR.map((id) => { const t = TABS.find((x) => x[0] === id); return navItem([t[0], t[3], t[2]], { short: true }); }).join('')
     + `<button type="button" data-nav="more" data-act="more" ${inMore ? 'aria-current="page"' : ''} aria-label="Thêm${un ? `, ${un} nhóm chưa gán` : ''}">${icon('more')}<span class="t">${inMore ? tab[3] : 'Thêm'}</span>${un ? `<span class="badge" aria-hidden="true">${un}</span>` : ''}</button>`;
@@ -834,12 +867,11 @@ function renderChrome() {
   $('#btnSave')?.addEventListener('click', askSaveVersion);
   applyTheme();
 }
-/** Phones: the screens that do not fit the tab bar, the guide and light/dark. */
-function moreSheet() {
+function moreSheet(visible = BAR) {
   const d = $('#dlg');
   const un = OUT?.checks.unassigned.length || 0;
   d.innerHTML = `<h2>Thêm</h2>
-    <div class="nav sheet-list">${TABS.filter(([id]) => !BAR.includes(id)).map((t) => navItem(t, { badge: t[0] === 'hr' ? un : 0 })).join('')}
+    <div class="nav sheet-list">${TABS.filter(([id]) => !visible.includes(id)).map((t) => navItem(t, { badge: t[0] === 'hr' ? un : 0 })).join('')}
       <a href="huong-dan.html" data-nav="guide">${icon('book')}<span>Hướng dẫn sử dụng</span></a></div>
     <div class="theme-sw" role="group" aria-label="Giao diện">${themeSwitch()}</div>
     <div class="lang-sw" role="group" aria-label="Ngôn ngữ">${langSwitch()}</div>
@@ -961,6 +993,17 @@ async function exportWith(st, out, m, name, note = '', week = null) {
 function render() {
   renderChrome();
   const main = $('#main');
+  if (CREATE_ONLY) {
+    main.innerHTML = monthlyView();
+    bind(main);
+    return;
+  }
+  if (!S.master && ['import', 'overview', 'detail', 'checks'].includes(ui.tab) &&
+      !(ui.tab === 'overview' && (ui.ov || (!monthly.plan && VERS.length)))) {
+    main.innerHTML = monthlyView();
+    bind(main);
+    return;
+  }
   // no working data (a new run): the overview opens the latest saved run, so old runs stay viewable
   if (!S.master && ui.tab === 'overview' && !ui.ov && VERS.length) {
     const g = byMonth().sort((x, y) => monthKey(y.month) - monthKey(x.month))[0];
@@ -1483,11 +1526,101 @@ function linesTable(a, r) {
   return `<table><thead>${head}</thead><tbody>${rows}</tbody></table>${note}${over}`;
 }
 
+const monthlyKey = 'chq-monthly-inputs';
+let monthly = {};
+try { monthly = JSON.parse(localStorage.getItem(monthlyKey)) || {}; } catch {}
+let monthlyError = '';
+async function importMonthly(kind, file) {
+  busy(true); await nextFrame();
+  try {
+    const wb = await readWorkbook(file);
+    const data = kind === 'hr' ? monthlyHR(wb) : monthlyPlan(wb);
+    const next = { ...monthly, [kind]: { ...data, file: file.name } };
+    localStorage.setItem(monthlyKey, JSON.stringify(next));
+    monthly = next;
+    monthlyError = '';
+    ui.reviewOnly = false;
+    ui.ov = null;
+    go(monthly.hr && monthly.plan && !S.master ? 'overview' : 'import');
+  } catch (e) {
+    monthlyError = `${file.name}: ${e.message}`;
+    render();
+  } finally { busy(false); }
+}
+
+const monthlyHeaders = ['Công đoạn','Line','Plan tháng','Capa tháng','Ngày cao nhất','Lean','HR line','Dư / thiếu'];
+function exportMonthly() {
+  const { hr, plan } = monthly;
+  const lines = monthlyCapacity(plan, hr);
+  const x = XLSXlib(), wb = x.utils.book_new();
+  const add = (name, rows) => x.utils.book_append_sheet(wb, x.utils.aoa_to_sheet(rows), name);
+  add('Capacity', [monthlyHeaders, ...monthlySummary(lines), [],
+    ['DRAFT', plan.month, `CTB ${ctbPeriod}`], ['HR', hr.file, hr.direct, hr.indirect], ['Plan', plan.file],
+    ['Capa tháng = tổng target CTB × số ngày có kế hoạch của từng chuyền. Plan gồm cả OT.']]);
+  add('ASS-STT', [['Khâu','Line','Model','Ngày chạy','Target','Capa tháng','Plan tháng','Lean TT','Lean GT','Lean','HR','Dư / thiếu','Kiểm tra'],
+    ...lines.map(l => [l.proc,l.id,l.model || 'No Plan',l.workingDays,l.target,l.capacity,l.qty,l.direct,l.indirect,l.lean,l.actual,l.gap,l.review ? 'Kiểm tra' : ''])]);
+  add('CTB', [['Khâu','Line','Model','Dòng CTB','Direct','Indirect','Total','Mã khác nhóm'],
+    ...lines.flatMap(l => l.candidates.map(c => [l.proc,l.id,c.model,c.row,c.direct,c.indirect,c.lean,l.mismatch.join('; ')]))]);
+  if (monthly.baseline) add('Baseline', [['Tháng','Line','Design','Running'],
+    ...Object.entries(monthly.baseline.lines).map(([key, v]) => [monthly.baseline.month,key,v.design,v.running])]);
+  const original = monthly.baseline?.file;
+  const filename = original && /^\d{1,2}(?=월)/.test(original)
+    ? original.replace(/^\d{1,2}(?=월)/, String(Number(plan.month.slice(5))))
+    : `Capacity-${plan.month}-DRAFT.xlsx`;
+  x.writeFile(wb, filename);
+}
+
+function monthlyView() {
+  const { hr, plan, baseline } = monthly;
+  const input = (kind, title, hint, meta) => {
+    const data = monthly[kind];
+    return `<div class="pipe-row drop-zone ${data ? 'done' : 'active'}" data-drop="monthly-${kind}">
+      <span class="pipe-n">${kind === 'hr' ? 1 : 2}</span>
+      <div class="pipe-info"><h3>${title}</h3><p class="muted small">${hint}</p></div>
+      <div class="pipe-files">${data ? fileList([fileRow(data.file, meta, `data-act="clear-monthly-${kind}"`)]) : ''}</div>
+      <div class="drop pipe-act"><button class="ic-btn bordered" data-act="monthly-${kind}" title="${title}" aria-label="${title}">${icon('upload')}</button></div></div>`;
+  };
+  const bar = `<div class="panel table-panel"><div class="panel-hd"><h2>Capacity tháng</h2><span>Database CTB ${ctbPeriod}</span></div>
+    <div class="pipe">${input('hr', 'Danh sách nhân sự', 'HR · Worknm / TYPE', hr && `${fmt(hr.direct)} TT · ${fmt(hr.indirect)} GT`)}
+    ${input('plan', 'Kế hoạch sản xuất', 'Plan · ASS / STT', plan && esc(plan.month))}
+    ${baseline ? `<div class="pipe-row done"><span class="pipe-n">3</span><div class="pipe-info"><h3>Capacity HQ</h3><p class="small muted">Design / Running · ${esc(baseline.month)}</p></div>
+    <div class="pipe-files">${fileList([fileRow(baseline.file, `${Object.keys(baseline.lines).length} ASS / STT`, 'data-act="clear-monthly-baseline"')])}</div></div>` : ''}</div>
+    ${monthlyError ? `<p class="panel-body" role="alert"><strong>Không thể nhập file. Dữ liệu trước đó được giữ nguyên.</strong> ${esc(monthlyError)}</p>` : ''}
+    </div>`;
+  const legacy = CREATE_ONLY || !S.master ? `<button class="btn" data-act="pick-capa">${icon('upload')}Nhập file Capacity HQ tháng trước</button>` : '';
+  if (!hr || !plan) return bar + legacy;
+  const lines = monthlyCapacity(plan, hr);
+  const table = (headers, rows) => `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const summary = monthlySummary(lines).map(row => row.map((v, i) => !i ? v : v == null ? '–' : fmt(v, 1)));
+  const review = lines.filter(l => l.review);
+  const checking = CREATE_ONLY ? ui.reviewOnly && review.length > 0 : ui.tab === 'checks';
+  const detail = (checking ? review : lines).map(l => {
+    const notes = l.mismatch.map(esc);
+    if (l.tie) notes.push('Đồng hạng');
+    if (l.actual == null) notes.push('Thiếu HR');
+    for (const c of l.candidates) if (c.lean == null) notes.push(`CTB? ${esc(c.model)}`);
+    const model = l.candidates.length ? `<details><summary>${esc(l.model)}</summary>${l.candidates.map(c =>
+      `${esc(c.model)}: ${c.lean == null ? '?' : `${c.direct} + ${c.indirect} = ${c.lean} (CTB ${c.row})`}`).join('<br>')}</details>` : 'No Plan';
+    const prior = baseline?.lines[`${l.proc}:${l.id}`];
+    return [l.proc, esc(l.id), model, fmt(l.qty), fmt(l.capacity), l.workingDays, fmt(l.target), fmt(l.peak), fmt(l.direct, 1), fmt(l.indirect, 1), fmt(l.lean, 1), fmt(l.actual), fmt(l.gap, 1), notes.join('<br>'),
+      ...(baseline ? [fmt(prior?.design), fmt(prior?.running)] : [])];
+  });
+  return bar + `<div class="panel table-panel"><div class="panel-hd"><h2>${esc(plan.month)} · ASS / STT</h2><span>HR: ${fmt(hr.direct + hr.indirect)} · DRAFT</span></div>
+    ${table(monthlyHeaders, summary)}
+    <div class="panel-body"><p class="small">Capa tháng ước tính theo target CTB và số ngày chạy từng chuyền. Plan gồm cả OT. Dư/thiếu = HR chuyền đang chạy trừ Lean.</p>
+    <button class="btn primary" data-act="monthly-export">${icon('download')}Xuất Excel</button></div></div>
+    <div class="panel table-panel"><div class="panel-hd"><h2>Chi tiết chuyền</h2>
+    ${(!CREATE_ONLY && S.master) || !review.length ? '' : `<button class="btn" ${CREATE_ONLY ? 'data-act="review-lines"' : `data-go="${checking ? 'detail' : 'checks'}"`}>${checking ? 'Tất cả' : 'Kiểm tra'} (${checking ? lines.length : review.length})</button>`}</div>
+    ${table(['Công đoạn','Line','Model','Plan tháng','Capa tháng','Ngày chạy','CTB / ngày','Ngày cao nhất','Lean TT','Lean GT','Lean','HR','Dư / thiếu','Kiểm tra',
+      ...(baseline ? [`Design ${esc(baseline.month)}`, `Running ${esc(baseline.month)}`] : [])], detail)}</div>` + legacy;
+}
+
 function viewImport() {
   const f = S.files || {};
   const when = (x) => (x?.at ? new Date(x.at).toLocaleString(LOCALE) : '');
   const hr = S.hr, pl = S.plans;
   return `
+  <details class="panel dash-fold" ${monthly.hr || monthly.plan || monthly.baseline || monthlyError ? 'open' : ''}><summary>Capacity tháng</summary>${monthlyView()}</details>
   <div class="panel table-panel">
     <div class="panel-hd"><h2>Dữ liệu của tháng</h2>${S.master ? `<button class="ic-btn sm bordered" data-act="new-run" title="Tạo lần tính mới" aria-label="Tạo lần tính mới">${icon('plus')}</button>` : '<span></span>'}</div>
     <div class="pipe">
@@ -1908,6 +2041,7 @@ function bind(root) {
       e.preventDefault(); drop.classList.remove('over');
       if (z.dataset.drop === 'std') { droppedFiles(e.dataTransfer).then((f) => f.length && importStd(f)); return; }
       const files = [...e.dataTransfer.files]; if (!files.length) return;
+      if (z.dataset.drop.startsWith('monthly-')) return importMonthly(z.dataset.drop.slice(8), files[0]);
       if (z.dataset.drop === 'side') { importSide(files); return; }
       if (z.dataset.drop === 'plan') { importPlan(files); return; }
       ({ capa: importCapacity, hr: importHr })[z.dataset.drop](files[0]);
@@ -1916,6 +2050,25 @@ function bind(root) {
 }
 
 async function act(a, b) {
+  if (a === 'review-lines') {
+    ui.reviewOnly = !ui.reviewOnly;
+    render();
+    $('[data-act="review-lines"]')?.focus({ preventScroll: true });
+    return;
+  }
+  if (a === 'monthly-export') return exportMonthly();
+  if (a.startsWith('monthly-')) {
+    const file = await pickFile();
+    if (file) await importMonthly(a.slice(8), file);
+    return;
+  }
+  if (a.startsWith('clear-monthly-')) {
+    delete monthly[a.slice(14)];
+    localStorage.setItem(monthlyKey, JSON.stringify(monthly));
+    monthlyError = '';
+    go('import');
+    return;
+  }
   if (a === 'pick-capa') { const f = await pickFile(); if (f) importCapacity(f); }
   else if (a === 'pick-hr') { const f = await pickFile(); if (f) importHr(f); }
   else if (a === 'pick-plan') { const f = await pickFiles(); if (f.length) importPlan(f); }
@@ -1968,7 +2121,7 @@ async function act(a, b) {
     finally { busy(false); }
   } else if (a === 'reset') {
     if (!(await confirmDlg('Xoá dữ liệu trên máy này?', `Danh mục, bảng gán nhân sự, số đã đếm và ${VERS.length} lần tính đã lưu sẽ bị xoá khỏi trình duyệt này. Không thể hoàn tác — hãy lưu ra file trước nếu cần.`, 'Xoá', true))) return;
-    localStorage.removeItem(KEY); await store.clearAll().catch(() => {}); VERS = []; S = {}; recompute(); go('import'); toast('Đã xoá.');
+    localStorage.removeItem(KEY); localStorage.removeItem(monthlyKey); monthly = {}; await store.clearAll().catch(() => {}); VERS = []; S = {}; recompute(); go('import'); toast('Đã xoá.');
   }
 }
 
@@ -1979,12 +2132,19 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-tab]'); if (!a || e.metaKey || e.ctrlKey) return;
   e.preventDefault(); go(a.dataset.tab);
 });
+$('#nav').addEventListener('click', (e) => { if (e.target.closest('[data-act=more]')) moreSheet(TOP); });
 $('#tabbar').addEventListener('click', (e) => { if (e.target.closest('[data-act=more]')) moreSheet(); });
 $('#guideLink').innerHTML = icon('book');
 startTranslating();
 $('#langSw').innerHTML = langSwitch();
-ui.tab = TABS.some(([id]) => id === location.hash.slice(1)) ? location.hash.slice(1) : S.master ? 'overview' : 'import';
-window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== ui.tab && TABS.some(([id]) => id === h)) { ui.tab = h; render(); } });
+if (CREATE_ONLY) {
+  ui.tab = 'create';
+  history.replaceState(null, '', '#create');
+  window.addEventListener('hashchange', () => history.replaceState(null, '', '#create'));
+} else {
+  ui.tab = TABS.some(([id]) => id === location.hash.slice(1)) ? location.hash.slice(1) : S.master ? 'overview' : 'import';
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== ui.tab && TABS.some(([id]) => id === h)) { ui.tab = h; render(); } });
+}
 recompute();
 render();
 // once: groups of the current HR that the newer auto rule can place (OFFICE · PRODUCTION CONTROL · PLANNING)
@@ -2027,7 +2187,7 @@ refreshVersions().then(migrateHistory).then(migrateMaster).then(migrateOthers).t
 /* ---------------------------------------------------------------- new code
  * When a new version of the app is put online (logic, screens, texts), an open page reloads by itself and
  * calculates again from the data kept on this computer. Checked every 2 minutes and when the tab comes back. */
-const CODE_FILES = ['index.html', 'styles.css', ...['app', 'engine', 'planning', 'sidedata', 'importers', 'model', 'pa', 'process', 'full-export', 'exporter', 'xl', 'store', 'i18n', 'i18n-dict', 'i18n-guide'].map((f) => `js/${f}.js`)];
+const CODE_FILES = ['index.html', 'styles.css', ...['app', 'monthly', 'default-ctb', 'engine', 'planning', 'sidedata', 'importers', 'model', 'pa', 'process', 'full-export', 'exporter', 'xl', 'store', 'i18n', 'i18n-dict', 'i18n-guide'].map((f) => `js/${f}.js`)];
 const CODE_KEY = 'capacity-hq-code';
 async function codeSign() {
   const parts = await Promise.all(CODE_FILES.map(async (f) => {
